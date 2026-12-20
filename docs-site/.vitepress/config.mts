@@ -78,7 +78,7 @@ export default defineConfig({
   description: `${B} compiles a typed subset of TypeScript to Rust for React Native: the same file runs as JavaScript in Debug and natively in Release.`,
   lang: 'en',
   base,
-  // /getting-started, not /getting-started.html: Cloudflare Pages redirects .html addresses to these.
+  // /getting-started, not /getting-started.html: GitHub Pages serves the .html file at that address.
   cleanUrls: true,
   // Only the latest release (at the root) has a sitemap and is indexed; /next/ and older versions are not.
   ...(isRoot && hostname ? { sitemap: { hostname: `${hostname}/` } } : {}),

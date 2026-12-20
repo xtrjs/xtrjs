@@ -2,7 +2,8 @@
 // tells each build what it is through environment variables; a plain `npm run build` (or `dev`) has none of them and
 // gives a single unversioned site at /, as before.
 //
-//   XTR_DOCS_BASE      where this build lives: '/' (the latest release), '/next/' (main) or '/0.1/' (an older line)
+//   XTR_DOCS_BASE      where this build lives, as links see it: XTR_DOCS_PATH after the path of the site's address
+//   XTR_DOCS_PATH      where this build lives in the site: '/' (the latest release), '/next/' (main) or '/0.1/'
 //   XTR_DOCS_VERSION   this build's label in the version menu: 'next' or a release line such as '0.1'
 //   XTR_DOCS_VERSIONS  JSON list of every version in the site, newest first: [{ "label": "0.1", "path": "/" }, …]
 //   XTR_DOCS_LATEST    the label of the latest release line (the one at /)
@@ -23,7 +24,7 @@ export const versions: Version[] = env.XTR_DOCS_VERSIONS ? JSON.parse(env.XTR_DO
 /** This build is main, ahead of every release. */
 export const isNext = current === 'next';
 /** This build is the one at the root of the site (what search engines should index). */
-export const isRoot = base === '/';
+export const isRoot = (env.XTR_DOCS_PATH || base) === '/';
 
 const name = (v: string) => (v === 'next' ? 'Next (unreleased)' : v === latest ? `${v} (latest)` : v);
 const href = (path: string) => `${hostname}${path}`;

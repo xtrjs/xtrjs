@@ -8,7 +8,7 @@
 
 XTR compiles a typed subset of TypeScript to Rust and exposes it to React Native through JSI.
 
-**Documentation: [xtrjs.pages.dev](https://xtrjs.pages.dev)**
+**Documentation: [xtrjs.github.io/xtrjs](https://xtrjs.github.io/xtrjs/)**
 
 You write hot, CPU-bound code (indicators, signal processing, numeric kernels) in files named `*.xtr.ts`. They are valid TypeScript, so during development they run as plain JavaScript in Hermes, with Fast Refresh and the debugger. In a Release build each exported function is replaced by its native Rust version, with an automatic fallback to the JavaScript version.
 

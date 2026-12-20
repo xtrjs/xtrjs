@@ -4,7 +4,7 @@
   "description": "Compiles a typed subset of TypeScript (*.xtr.ts) to Rust and exposes it to React Native through JSI",
   "license": "MIT",
   "author": "Juan Paternina",
-  "homepage": "https://xtrjs.pages.dev",
+  "homepage": "https://xtrjs.github.io/xtrjs/",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/xtrjs/xtrjs.git",
