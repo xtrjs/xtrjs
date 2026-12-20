@@ -14,10 +14,11 @@ export function emit(source: string) {
   return { code: out.code, diagnostics: [...diagnostics, ...out.diagnostics] };
 }
 
-// A unique name per call: test files run in parallel and share the target directory.
+// A unique name per call.
 const crateName = () => `t${process.pid}x${Math.random().toString(36).slice(2, 10)}`;
 
-export const TARGET = join(tmpdir(), 'tsn-cargo-target');
+// One per test process: cargo locks the whole directory, and the crates share nothing (no dependencies).
+export const TARGET = join(tmpdir(), `tsn-cargo-target-${process.pid}`);
 
 export function cargoCheck(code: string): { ok: boolean; stderr: string } {
   const dir = mkdtempSync(join(tmpdir(), 'tsn-crate-'));

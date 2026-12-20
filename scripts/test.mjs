@@ -11,7 +11,8 @@ let status = 1;
 try {
   const r = spawnSync(process.execPath, ['--test', ...process.argv.slice(2), ...(process.argv.length > 2 ? [] : ['tests/*.test.ts'])], {
     stdio: 'inherit',
-    env: { ...process.env, TMPDIR: root, CARGO_INCREMENTAL: '0' },
+    // No debug information in the debug crates of the tests: they build faster (release profiles are not affected).
+    env: { ...process.env, TMPDIR: root, CARGO_INCREMENTAL: '0', CARGO_PROFILE_DEV_DEBUG: '0' },
   });
   status = r.status ?? 1;
 } finally {
