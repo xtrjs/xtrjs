@@ -1,6 +1,8 @@
 # State in an exported class
 
-An `export class` is a native object kept between calls: the constructor runs natively once, and each method call works on the kept state, passing only a few numbers across the boundary. This is the shape of the street-graph and trip-planner classes of the first real migration, [Praça](https://getpraca.app) ([case study](../performance/praca.md)).
+In this example you build a search index of bus stops once, and then query it as many times as you like.
+
+You write it as an `export class`. In a Release build the class is a native object that stays alive between calls. Its constructor runs natively once. Each method call works on the kept data, and only a few numbers travel between JavaScript and native code.
 
 <<< @/docs-site/examples/stop-index.xtr.ts
 
@@ -52,7 +54,7 @@ RangeError: cellDeg must be positive
 
 ## Rules for exported classes
 
-- Fields are `#private` ([TSN090](../../../docs/errors/TSN090.md)): JavaScript must not see them, because natively they live in Rust. Expose what the app reads with getters (`get size()`).
+- Make fields `#private` ([TSN090](../../../docs/errors/TSN090.md)): JavaScript must not see them, because natively they live in Rust. Expose what your app reads with getters (`get size()`).
 - Typed-array parameters are copied into fields (`new Float64Array(lat)`): a field owns its data.
 - Methods are synchronous and run on the JavaScript thread; instances cannot be returned or put inside other values yet ([TSN063](../../../docs/errors/TSN063.md)). `extends`, static methods and generic exported classes are pending ([TSN091](../../../docs/errors/TSN091.md)).
 - The native memory of an instance is reported to Hermes's garbage collector, so big instances are collected in time ([Memory](../performance/memory.md)).
@@ -61,7 +63,7 @@ The full design, with what JavaScript can still tell apart, is in [Exported clas
 
 ## What it saves
 
-Measured with 10,000 points and 100 nearest-point queries (`FrPoints` in the boundary benchmark, [boundary guide](../../../docs/boundary.md#1-state-in-an-exported-class)):
+This is why you use a class. Measured with 10,000 points and 100 nearest-point queries (`FrPoints` in the boundary benchmark, [boundary guide](../../../docs/boundary.md#1-state-in-an-exported-class)):
 
 | | iOS simulator | Android emulator |
 |---|---|---|
@@ -69,4 +71,8 @@ Measured with 10,000 points and 100 nearest-point queries (`FrPoints` in the bou
 | native, records copied on every call | 171 ms | 322 ms |
 | native class: the 100 queries | **1.37 ms** | **1.32 ms** |
 
-The same class run as JavaScript (Debug) was 10–13 times slower than the stateless JavaScript function in that benchmark (Hermes is slow at reading `#private` typed-array fields): the class is the shape for the native build.
+The class is the right shape for the native build. The same class run as JavaScript (Debug) was 10–13 times slower than the stateless JavaScript function in that benchmark, because Hermes is slow at reading `#private` typed-array fields.
+
+## In a real app
+
+This is the shape of the street-graph and trip-planner classes of the first real migration, [Praça](https://getpraca.app) ([case study](../performance/praca.md)).

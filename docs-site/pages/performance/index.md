@@ -1,12 +1,16 @@
 # When XTR pays off
 
-Native code is much faster at the work itself: number loops, `Map` grouping and record updates run about 20–90 times faster than in Hermes on two phones (typed `JSON.parse` is close to even on the iPhone, and about 1.4× slower than Hermes on the moto). But every call also crosses the JSI boundary, and some values are copied element by element when they cross. Whether an export is faster than the same function in JavaScript depends on **what crosses** and **how much work is done per element**.
+Here you learn whether moving a function to XTR will make your app faster.
 
-<div class="measured">
+Native code is much faster at the work itself. On two phones, number loops, `Map` grouping and record updates run about 20–90 times faster than in Hermes, the JavaScript engine. (Typed `JSON.parse` is close to even on the iPhone, and about 1.4× slower than Hermes on the moto.)
 
-Most numbers on these pages come from the measurement notes in the repository ([list](../measurements/index.md)); the others say where they were measured. Each number says where it was measured: the host (an Apple Silicon Mac, running Hermes for macOS with the real bridge), the iOS simulator, the Android emulator, a physical iPhone 16 or a physical moto g8 plus. Simulator and emulator run on a Mac: use their absolute times for comparisons, and the phones for what a user feels.
+But every call also has to travel between JavaScript and native code. This is **crossing the boundary** (through JSI, React Native's interface between the two), and some values are copied element by element when they cross. So whether an export is faster than the same function in JavaScript depends on two things: **what crosses** and **how much work is done per element**.
 
-</div>
+The [rule of thumb](#the-rule-of-thumb) below is enough for most cases.
+
+![Bar chart of ema over 1 million values: 42.5 ms in Hermes against 1.69 ms native on a physical iPhone 16, and 276 ms against 9.44 ms on a physical moto g8 plus.](../../../docs/charts/ema.svg)
+
+In a real app: [Praça](https://getpraca.app), the city app of Covilhã, Portugal (live bus arrivals and journey planning, on iPhone and Android), is the test bed. An experimental port of its core to XTR (not the version in the stores) runs trip search about 9× and walking 7–9× faster than in Hermes, with identical results (iOS simulator and Android emulator). See the [case study](./praca.md).
 
 ## The rule of thumb
 
@@ -55,7 +59,15 @@ On the moto g8 plus an empty native call costs about 0.8 µs and a `f64[]` eleme
 
 ## How to design for it
 
-Read [Crossing the boundary](../../../docs/boundary.md): the cost of each kind of value and six patterns, each measured: state in an exported class, batching, columns, small results, avoiding round trips to the runtime (`Intl`, `toLocaleString`), and `async` exports. The ESLint rule `xtrjs/boundary-cost` warns about exports that are likely slower than JavaScript.
+Read [Crossing the boundary](../../../docs/boundary.md). It gives you the cost of each kind of value and six patterns, each measured: state in an exported class, batching, columns, small results, avoiding round trips to the runtime (`Intl`, `toLocaleString`), and `async` exports. The ESLint rule `xtrjs/boundary-cost` warns you about exports that are likely slower than JavaScript.
+
+## Where the numbers come from
+
+<div class="measured">
+
+Most numbers on these pages come from the measurement notes in the repository ([list](../measurements/index.md)); the others say where they were measured. Each number says where it was measured: the host (an Apple Silicon Mac, running Hermes for macOS with the real bridge), the iOS simulator, the Android emulator, a physical iPhone 16 or a physical moto g8 plus. Simulator and emulator run on a Mac: use their absolute times for comparisons, and the phones for what a user feels.
+
+</div>
 
 ## More
 

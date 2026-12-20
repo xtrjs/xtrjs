@@ -1,31 +1,37 @@
 # Designing functions that cross the boundary little
 
-An exported function of a `*.xtr.ts` file runs natively, but its arguments and its result still have to cross the JSI
-boundary between Hermes and Rust on every call. Some values cross for free; others are copied element by element, and
-that copy can cost more than the native code saves. This guide shows what each kind of value costs, how to tell when an
-export is likely to be slower than the same function in JavaScript (the `xtrjs/boundary-cost` hint, [TSN140](#tsn140) and
-[TSN141](#tsn141)), and six patterns that keep the crossing small, each with its measured gain.
+This guide helps you keep your native functions fast.
 
-Every number here comes from one benchmark, run on three engines with the same file:
+When you call an exported function of a `*.xtr.ts` file, it runs natively. But its arguments and its result still have
+to travel between Hermes (the JavaScript engine) and Rust, on every call. We call that trip **crossing the boundary**.
+It goes through JSI, React Native's interface between JavaScript and native code.
 
-- **iOS simulator**: iPhone 18 Pro Max, Release build (Hermes bytecode, the native library), `MODE=boundary sh scripts/run-sim.sh`;
-- **Android emulator**: Pixel 10 AVD (arm64), release build, `MODE=boundary sh scripts/run-emu.sh`;
-- **host**: the macOS Hermes of React Native's cache with the real bridge, `node benchmarks/boundary/bench.ts`. Hermes
-  evaluates source there (no precompiled bytecode), so JavaScript is 1.5–3× slower than in the app; use it to iterate,
-  and the devices to decide.
+Some values cross for free. Others are copied element by element, and the copy can cost more than the native code saves.
 
-The exports are in [`examples/rn-bench/checks/b8boundary.xtr.ts`](../examples/rn-bench/checks/b8boundary.xtr.ts); the
-JavaScript side is the same text run by the same Hermes, and the driver
-([`examples/rn-bench/boundary.ts`](../examples/rn-bench/boundary.ts)) checks that both give the same result. Each case is
-the median of five batches of calls (one call per batch for large inputs). 
+**You will learn**
 
-Two runs per device: the ratios moved by less than 1.4× between runs, and none crossed 1 except at 10 elements,
-where they are close to 1 anyway. `node benchmarks/boundary/table.ts <log>` prints the tables from a run's log.
+- What each kind of value costs to cross
+- When an export is likely to be slower than the same function in JavaScript
+- What the `xtrjs/boundary-cost` warning means ([TSN140](#tsn140) and [TSN141](#tsn141))
+- Six patterns that keep the crossing small, each with its measured gain
 
-Simulator and emulator run on a Mac: on a mid-range phone the absolute times are larger; the proportions are what
-matters.
+## Checklist
+
+Start here. The rest of the page explains each point.
+
+- Pass numeric data as typed arrays (`Float64Array`, `Int32Array`…), one per field.
+- Put data that many calls use into an exported class instance, once. Then pass only numbers.
+- Turn many small calls into one call over arrays.
+- Return typed arrays, write into a buffer the caller passes, or return only the few numbers the caller needs.
+- Keep locale formatting and `localeCompare` in JavaScript (or outside hot loops).
+- Put work longer than a frame in an `async` export.
+- Read the `xtrjs/boundary-cost` warnings. When unsure, measure: `node benchmarks/boundary/bench.ts` on the host, or
+  add a case to `examples/rn-bench/boundary.ts` and run `MODE=boundary` on a device.
 
 ## What crosses for free and what is copied
+
+The numbers on this page come from an iOS simulator, an Android emulator and a Mac (the "host"). See
+[How we measured](#how-we-measured).
 
 | Value | How it crosses | iOS simulator | Android emulator |
 |---|---|---|---|
@@ -46,26 +52,29 @@ matters.
 | One record parameter `{ lat, lon }` | each field read by name | about 270 ns | about 400 ns |
 | An instance of an exported class | a handle (its state stays native) | the cost of a call | the cost of a call |
 
-The per-element costs are the native time of a sum over 100,000 elements, where the sum itself is about 1 ns per
-element; the record parameter is the difference between passing two records and four numbers to the same function
-(see [batching](#2-batching)). Each call also has a fixed cost: with four numbers and seven transcendental calls, one
-call took 0.30 µs (iOS) and 0.35 µs (Android) natively, against 0.39 and 0.35 µs for the whole function in JavaScript.
+A `string` parameter of a synchronous export is copied only when native code reads its characters. Strings inside
+other values (`string[]`, record fields, `Map` keys) are always copied. So are the parameters of `async` exports. A typed
+array inside a returned record crosses like a returned typed array
+([measurements](measurements/boundary-strings-typed-2026-12-13.md)).
 
-A `string` parameter of a synchronous export is copied only when native code reads its characters; strings inside
-other values (`string[]`, record fields, `Map` keys) and the parameters of `async` exports are copied. A typed array
-inside a returned record crosses like a returned typed array
-([measurements](measurements/boundary-strings-typed-2026-12-13.md)). The `Map` and `Set` figures on this page were
-measured before their hashers were seeded ([current hashing numbers](../benchmarks/hash/README.md)).
+The `Map` and `Set` figures on this page were measured before their hashers were seeded
+([current hashing numbers](../benchmarks/hash/README.md)).
 
-Compare with what Hermes spends on one cheap pass over the same data in JavaScript: about 12 (iOS) and 7 (Android) ns per
-element for a sum over a `number[]`, 21–24 ns over records, 19–22 ns over strings. Copying records or strings costs
-**6–14 times** a cheap pass: the native code can only win if it does much more than that per element, or if the data
-does not have to cross at all.
+How to read the per-element costs: they are the native time of a sum over 100,000 elements, where the sum itself is
+about 1 ns per element. The record parameter is the difference between passing two records and four numbers to the same
+function (see [batching](#2-batching)). Each call also has a fixed cost. With four numbers and seven transcendental
+calls (functions such as sine or logarithm), one call took 0.30 µs (iOS) and 0.35 µs (Android) natively, against 0.39
+and 0.35 µs for the whole function in JavaScript.
+
+Now compare with JavaScript. Hermes spends this much on one cheap pass over the same data: about 12 (iOS) and 7
+(Android) ns per element for a sum over a `number[]`, 21–24 ns over records, 19–22 ns over strings. Copying records or
+strings costs **6–14 times** a cheap pass. So native code can only win if it does much more than that per element, or if
+the data does not have to cross at all.
 
 ## When the native code pays off
 
-JavaScript time divided by native time, for 100,000 elements (1,000 for O(n²)); above 1 the export is faster than the
-same function in JavaScript.
+This table divides the JavaScript time by the native time, for 100,000 elements (1,000 for O(n²)). Above 1, the export
+is faster than the same function in JavaScript.
 
 | Work per element | `Float64Array` | `number[]` | records | columns (two `Float64Array`) | `Map` | `string` | `string[]` |
 |---|---|---|---|---|---|---|---|
@@ -80,46 +89,34 @@ same function in JavaScript.
 
 What the table says:
 
-- **Typed arrays, columns and strings**: native wins at every amount of work, from 1.5× (sorting a
-  `Float64Array` on Android) to over 100×. Only very small inputs (10 elements) are close to even: the call itself
-  dominates.
-- **Records and strings in an `Array`**: one cheap pass loses, by up to 14× on Android. Native needs about three
-  transcendental calls per element to break even on iOS and still loses with them on Android. Anything O(n log n) or
+- **Typed arrays, columns and strings**: native wins at every amount of work, from 1.5× (sorting a `Float64Array` on
+  Android) to over 100×. Only very small inputs (10 elements) are close to even, because the call itself dominates.
+- **Records and strings in an `Array`**: one cheap pass loses, by up to 14× on Android. To break even on iOS, native
+  needs about three transcendental calls per element, and it still loses with them on Android. Anything O(n log n) or
   worse wins clearly.
-- **`number[]`**: a pure sum loses (4× on iOS, 14× on Android), but a few operations per element are enough to win on
-  iOS. This is the zone of ordinary single-pass kernels, where a hint would be wrong on one platform or the other: there
-  is none for `number[]`. Prefer `Float64Array` for numeric data anyway: it costs nothing to cross.
-- **`Map`**: native wins even a cheap pass, because Hermes iterates a `Map` slowly (`for (const [k, v] of m)` costs
-  JavaScript 320–355 ns per entry, more than the copy).
+- **`number[]`**: a pure sum loses (4× on iOS, 14× on Android). A few operations per element are enough to win on iOS.
+  Ordinary single-pass functions fall in this zone, where a warning would be wrong on one platform or the other. So
+  there is no warning for `number[]`. Prefer `Float64Array` for numeric data anyway: it costs nothing to cross.
+- **`Map`**: native wins even a cheap pass. Hermes iterates a `Map` slowly: `for (const [k, v] of m)` costs JavaScript
+  320–355 ns per entry, more than the copy.
 
 ## The hint: `xtrjs/boundary-cost`
 
-The ESLint plugin (`xtrjs/eslint`, see [Editor and lint](getting-started.md#editor-and-lint)) warns in `*.xtr.ts` files
-when an export is likely to be slower than JavaScript because of what crosses. It is a warning, not a build error: the
-file compiles and runs the same. It is on in `xtr.configs.recommended` and in the `.eslintrc` configuration
-(`xtrjs/eslint/legacy`). To silence one case (for example, a function you call once with a few elements):
-`// eslint-disable-next-line xtrjs/boundary-cost`.
+The ESLint plugin (`xtrjs/eslint`, see [Editor and lint](tooling.md#editor-and-lint)) warns you in `*.xtr.ts` files
+when an export is likely to be slower than JavaScript because of what crosses.
 
-The analysis looks only at the function's body and at the functions of the program it calls; when it cannot see through
-something (a call it cannot resolve, building strings, `Map`/`Set` operations, `Date`, `Intl`, a `while` loop,
-recursion), it assumes the work may pay for the crossing and says nothing. It is built to be right when it speaks, not to
-catch every case.
+It is a warning, not a build error: the file compiles and runs the same. It is on in `xtr.configs.recommended` and in the
+`.eslintrc` configuration (`xtrjs/eslint/legacy`). To silence one case (for example, a function you call once with a few
+elements), write `// eslint-disable-next-line xtrjs/boundary-cost`.
+
+It is built to be right when it speaks, not to catch every case. It looks only at the function's body and at the
+functions of your program that it calls. When it cannot see through something (a call it cannot resolve, building
+strings, `Map`/`Set` operations, `Date`, `Intl`, a `while` loop, recursion), it assumes the work may pay for the crossing
+and says nothing.
 
 ### TSN140
 
 *An export receives or returns records or strings in an `Array` and does at most one cheap pass over them.*
-
-It fires on an exported function, or a public method of an exported class (not its constructor: data that crosses once
-into an instance is the recommended pattern), when:
-
-1. a parameter is an `Array` (or `ReadonlyArray`) of records, tuples, arrays or strings, or a record that holds one; or
-   the result is one of those, built in a loop; and
-2. the body makes at most one pass over the data (a `for`, `for … of` or one array method such as `map`, `reduce`,
-   `join`), with no nested loop, no `sort`, no recursion, and fewer than three transcendental `Math` calls (or `**`)
-   per element.
-
-It does not fire for `number[]`, `boolean[]`, `Map`, `Set`, `string` or typed arrays (see the table above), nor for an
-export that another `*.xtr.ts` file of the app imports (native code calls it without copying).
 
 ```ts
 type Stop = { lat: f64; lon: f64 };
@@ -136,19 +133,28 @@ export function centre(stops: Stop[]): Stop {
 }
 ```
 
-What to do instead, in order of preference: keep the data in an exported class instance and pass indices or ids
-([state](#1-state-in-an-exported-class)); pass one `Float64Array` per field ([columns](#3-columns-struct-of-arrays));
-batch many small calls into one ([batching](#2-batching)); or keep the function in JavaScript.
+What to do instead, in order of preference:
+
+1. Keep the data in an exported class instance and pass indices or ids ([state](#1-state-in-an-exported-class)).
+2. Pass one `Float64Array` per field ([columns](#3-columns-struct-of-arrays)).
+3. Batch many small calls into one ([batching](#2-batching)).
+4. Keep the function in JavaScript.
+
+**When exactly it fires.** On an exported function, or a public method of an exported class (not its constructor: data
+that crosses once into an instance is the recommended pattern), when both are true:
+
+1. a parameter is an `Array` (or `ReadonlyArray`) of records, tuples, arrays or strings, or a record that holds one; or
+   the result is one of those, built in a loop; and
+2. the body makes at most one pass over the data (a `for`, `for … of` or one array method such as `map`, `reduce`,
+   `join`), with no nested loop, no `sort`, no recursion, and fewer than three transcendental `Math` calls (or `**`)
+   per element.
+
+It does not fire for `number[]`, `boolean[]`, `Map`, `Set`, `string` or typed arrays (see the table above). It also does
+not fire for an export that another `*.xtr.ts` file of the app imports, because native code calls it without copying.
 
 ### TSN141
 
 *An export without loops takes records as parameters.*
-
-Each call copies the records field by field (about 270 ns per record of two fields on the iOS simulator, 400 on the
-Android emulator), which is more than the work of a function without loops. Called once, nobody notices; called in a loop
-from JavaScript, it is slower than JavaScript: a distance between two `{ lat, lon }` records, with seven transcendental
-calls, was 2.1× (iOS) and 3.3× (Android) slower natively, per call. It fires on the export's name; not when another
-`*.xtr.ts` imports the function, not for instances of exported classes (they cross as handles), not for constructors.
 
 ```ts
 // TSN141: `a` and `b` (Geo) are copied field by field on every call…
@@ -159,16 +165,21 @@ export function distance4(lat1: f64, lon1: f64, lat2: f64, lon2: f64): f64 { …
 // …or one call for all the pairs (see Batching).
 ```
 
+Each call copies the records field by field (about 270 ns per record of two fields on the iOS simulator, 400 on the
+Android emulator). That is more than the work of a function without loops. If you call it once, nobody notices. If you
+call it in a loop from JavaScript, it is slower than JavaScript: a distance between two `{ lat, lon }` records, with
+seven transcendental calls, was 2.1× (iOS) and 3.3× (Android) slower natively, per call.
+
+The warning appears on the export's name. It does not fire when another `*.xtr.ts` imports the function, for instances
+of exported classes (they cross as handles), or for constructors.
+
 ## The patterns
 
 ### 1. State in an exported class
 
-Data that many calls use should cross **once**, into an instance of an exported class that keeps it natively
-([Exported classes](language.md#exported-classes-state-across-calls)); each call then passes only numbers: a query, an index, an id. This is how Praça's `StreetGraph`
-(the street map, passed as `Float64Array`s to the constructor; `route(fromLat, fromLon, toLat, toLon)` per walk) and
-`TripPlanner` (the timetable index once; `search(query: Float64Array)` per trip) are written. In that migration the
-version without state, which passed and re-indexed the data on every call, was about 12 % slower (273 ms against
-244 ms for the same workload).
+Data that many calls use should cross **once**. Put it into an instance of an exported class, which keeps it natively
+([Exported classes](language.md#exported-classes-state-across-calls)). Each call then passes only numbers: a query, an
+index, an id.
 
 Before:
 
@@ -206,9 +217,15 @@ Measured: 10,000 points, 100 queries (`frNearestRec`, `frNearestCols`, `FrPoints
 | native class: the constructor, once | 0.02 | 0.03 | 0.004 |
 | native class: the 100 queries | **1.37 (26× faster than JavaScript)** | **1.32 (19× faster)** | 1.28 |
 
-The same class run as JavaScript (Debug, or the JavaScript fallback) took 368 / 310 ms for the 100 queries, 10–13 times
-the stateless JavaScript function: in this loop Hermes is slow at reading `#private` typed-array fields. The class is the
-right shape for the native build; in JavaScript it costs more than it saves.
+This pattern is for the native build. The same class run as JavaScript (Debug, or the JavaScript fallback) took
+368 / 310 ms for the 100 queries, 10–13 times the stateless JavaScript function: in this loop Hermes is slow at reading
+`#private` typed-array fields. In JavaScript the class costs more than it saves.
+
+A real example: [Praça](https://getpraca.app) is written this way. Its `StreetGraph` receives the street map as
+`Float64Array`s in the constructor, then answers `route(fromLat, fromLon, toLat, toLon)` per walk. Its `TripPlanner`
+builds the timetable index once, then runs `search(query: Float64Array)` per trip. In that migration, the version without
+state, which passed and re-indexed the data on every call, was about 12 % slower (273 ms against 244 ms for the same
+workload).
 
 ### 2. Batching
 
@@ -247,13 +264,15 @@ Measured: 10,000 distances (`frHaversine`, `frHaversine4`, `frHaversineAll`), in
 
 ### 3. Columns (struct of arrays)
 
-An array of records is the most expensive thing to cross (160–330 ns per record). The same data as one typed array per
-field crosses with no copy, and the loop over it is the same.
+An array of records is the most expensive thing to cross (160–330 ns per record). Store the same data as one typed array
+per field instead. We call these **columns**. They cross with no copy, and the loop over them is the same.
 
 Before:
 
 ```ts
-export function totalWeight(items: { weight: f64; count: i32 }[]): f64 { … } // TSN140
+type Item = { weight: f64; count: i32 };
+
+export function totalWeight(items: Item[]): f64 { … } // TSN140
 ```
 
 After:
@@ -266,25 +285,26 @@ export function totalWeight(weight: Float64Array, count: Int32Array): f64 {
 }
 ```
 
-Measured (the matrix, `frSumRec` against `frSumCols` and the others): a cheap pass over 100,000 `{ x, y }` records ran at
-0.13× (iOS) and 0.07× (Android) of JavaScript's speed; over two `Float64Array` columns, at 41× and 37×. That is 300–500
-times faster than the records version, for the same work. Build the columns where the data is produced (parsing,
-the network layer), not right before the call: filling a `Float64Array` from an `Array` in JavaScript costs about as
-much as the copy it avoids (measured on the host
-and the iOS simulator), and
-`Float64Array.from(array)` several times more.
+Measured (the table above, `frSumRec` against `frSumCols` and the others): a cheap pass over 100,000 `{ x, y }` records
+ran at 0.13× (iOS) and 0.07× (Android) of JavaScript's speed. Over two `Float64Array` columns, it ran at 41× and 37×.
+That is 300–500 times faster than the records version, for the same work.
+
+Build the columns where the data is produced (parsing, the network layer), not right before the call. Filling a
+`Float64Array` from an `Array` in JavaScript costs about as much as the copy it avoids (measured on the host and the iOS
+simulator), and `Float64Array.from(array)` several times more.
 
 ### 4. Returning small results
 
-The result crosses too. A new `Array` of numbers or records is built element by element in JavaScript's heap; a typed
-array is one buffer; writing into a buffer the caller passes needs nothing new at all. Often the caller only needs a few
-numbers: return those.
+The result crosses too. Often the caller only needs a few numbers: return those.
+
+The costs differ a lot. A new `Array` of numbers or records is built element by element in JavaScript's heap. A typed
+array is one buffer. Writing into a buffer the caller passes needs nothing new at all.
 
 ```ts
 export function prefixArr(a: Float64Array): f64[] { … }              // 100,000 numbers in an Array
 export function prefixF64(a: Float64Array): Float64Array { … }       // a new Float64Array
 export function prefixInto(a: Float64Array, out: Float64Array): void { … } // the caller's buffer
-export function stats(a: Float64Array): { min: f64; max: f64; mean: f64 } { … } // what the screen shows
+export function stats(a: Float64Array): Stats { … } // what the screen shows: type Stats = { min: f64; max: f64; mean: f64 }
 export function toRecords(xs: Float64Array, ys: Float64Array): P[] { … } // TSN140: 100,000 records out
 ```
 
@@ -300,16 +320,17 @@ Measured: 100,000 elements in, in ms.
 | JavaScript, records result | 11.1 | 12.5 | 15.0 |
 | native, records result | 24.3 (2.2× slower) | 28.2 (2.3× slower) | 19.9 |
 
-A typed-array result is 20–35× cheaper than the same numbers in an `Array`; records out are slower natively than
+A typed-array result is 20–35× cheaper than the same numbers in an `Array`. Returning records is slower natively than
 building them in JavaScript.
 
 ### 5. Avoiding round trips to the runtime
 
-Natively, `Intl`, `toLocaleString`, `localeCompare` and the other locale-dependent operations are not computed in Rust:
-each one asks the JavaScript runtime (so that the result is exactly Hermes's, see [js-support.md](js-support.md#intl)).
-Inside a hot loop the native code then saves nothing: the time goes to the runtime, as it would in JavaScript. Keep the
-numeric work native, return numbers, and format in JavaScript only what is shown; sort by code units natively when the
-text is keys or ASCII.
+Some operations are not computed in Rust. `Intl`, `toLocaleString`, `localeCompare` and the other locale-dependent ones
+each ask the JavaScript runtime, so that the result is exactly Hermes's (see [js-support.md](js-support.md#intl)). Inside
+a hot loop, the native code then saves nothing: the time goes to the runtime, as it would in JavaScript.
+
+So keep the numeric work native. Return numbers, and format in JavaScript only what you show. When the text is keys or
+ASCII, sort natively by code units (the plain `sort()` order).
 
 ```ts
 // Before: one round trip per element or per comparison.
@@ -330,13 +351,13 @@ Measured: 1,000 elements (`frLabelsLocale`, `frLabelsFixed`, `frSortLocale`, `fr
 | sort by code units, JavaScript / native | 0.49 / **0.16** | 0.47 / **0.25** | 0.50 / 0.15 |
 
 Locale formatting costs 25–315 µs per call on both sides (Android goes through ICU): moving it to native code gains
-nothing. Number-to-text conversion with `toFixed` measured 3–5× slower natively than in Hermes: format in JavaScript.
+nothing. Converting numbers to text with `toFixed` measured 3–5× slower natively than in Hermes: format in JavaScript.
 
 ### 6. Async exports for long work
 
-A synchronous export blocks the JavaScript thread for as long as it runs. An `async` export runs on a worker thread
-(its arguments are copied first) and resolves a `Promise`: the JavaScript thread is free at once, and `Promise.all` over
-several calls runs them in parallel on 2–4 threads.
+A synchronous export blocks the JavaScript thread for as long as it runs. An `async` export runs on a worker thread and
+returns a `Promise`. The JavaScript thread is free at once, and `Promise.all` over several calls runs them in parallel on
+2–4 threads. Its arguments are copied first.
 
 ```ts
 export async function closestPairAsync(a: Float64Array): Promise<f64> { … }
@@ -356,16 +377,26 @@ Measured: the closest pair of 4,000 numbers (8 million pairs, `frPairsF64`, `frP
 | native `async`: until the `Promise` resolves | 6.67 | 6.69 | 7.35 |
 | native `async`, four parts with `Promise.all` | 1.78 (3.7×) | 3.60 (1.9×) | 3.99 |
 
-Use `async` for work that takes more than a frame (about 8–16 ms) or that would delay a gesture or an animation; for short
-work the synchronous call is simpler and as fast.
+Use `async` for work that takes more than a frame (about 8–16 ms) or that would delay a gesture or an animation. For
+short work, the synchronous call is simpler and as fast.
 
-## Checklist
+## How we measured
 
-- Numeric data crosses as typed arrays (`Float64Array`, `Int32Array`…), one per field.
-- Data that many calls use goes into an exported class instance once; calls pass numbers.
-- Many small calls become one call over arrays.
-- Results are typed arrays, a buffer the caller passes, or the few numbers the caller needs.
-- Locale formatting and `localeCompare` stay in JavaScript (or outside hot loops).
-- Work longer than a frame goes in an `async` export.
-- Read the `xtrjs/boundary-cost` warnings; when unsure, measure: `node benchmarks/boundary/bench.ts` on the host, or
-  add a case to `examples/rn-bench/boundary.ts` and run `MODE=boundary` on a device.
+Every number here comes from one benchmark, run on three engines with the same file:
+
+- **iOS simulator**: iPhone 18 Pro Max, Release build (Hermes bytecode, the native library), `MODE=boundary sh scripts/run-sim.sh`;
+- **Android emulator**: Pixel 10 AVD (arm64), release build, `MODE=boundary sh scripts/run-emu.sh`;
+- **host**: the macOS Hermes of React Native's cache with the real bridge, `node benchmarks/boundary/bench.ts`. Hermes
+  evaluates source there (no precompiled bytecode), so JavaScript is 1.5–3× slower than in the app. Use it to iterate,
+  and the devices to decide.
+
+The exports are in [`examples/rn-bench/checks/b8boundary.xtr.ts`](../examples/rn-bench/checks/b8boundary.xtr.ts). The
+JavaScript side is the same text run by the same Hermes, and the driver
+([`examples/rn-bench/boundary.ts`](../examples/rn-bench/boundary.ts)) checks that both give the same result. Each case is
+the median of five batches of calls (one call per batch for large inputs).
+
+We did two runs per device. The ratios moved by less than 1.4× between runs, and none crossed 1 except at 10 elements,
+where they are close to 1 anyway. `node benchmarks/boundary/table.ts <log>` prints the tables from a run's log.
+
+The simulator and the emulator run on a Mac. On a mid-range phone the absolute times are larger; the proportions are what
+matters.

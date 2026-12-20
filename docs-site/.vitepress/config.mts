@@ -7,67 +7,61 @@ import { banner, base, hostname, isRoot, versionMenu } from './version';
 
 const B = names.brand;
 
+const learn: DefaultTheme.SidebarItem[] = [
+  { text: 'Quick start', link: '/quick-start' },
+  { text: 'Installation', link: '/installation' },
+  { text: 'Set up with an AI agent', link: '/ai-setup' },
+  { text: 'Your first .xtr.ts file', link: '/your-first-file' },
+  { text: 'Stores', link: '/stores' },
+];
+
+const examples: DefaultTheme.SidebarItem[] = [
+  { text: 'Overview', link: '/examples/' },
+  { text: 'Word count and top words', link: '/examples/word-count' },
+  { text: 'Geometry over columns', link: '/examples/geometry' },
+  { text: 'State in an exported class', link: '/examples/stateful-class' },
+  { text: 'JSON with a typed shape', link: '/examples/json' },
+  { text: 'Async: off the JavaScript thread', link: '/examples/async' },
+  { text: 'Imports between files', link: '/examples/imports' },
+  { text: 'Enums, spread and rest', link: '/examples/enums-spread' },
+  { text: 'Errors and crash reports', link: '/examples/errors' },
+  { text: 'What to write instead', link: '/examples/fixes' },
+];
+
+const deepDive: DefaultTheme.SidebarItem[] = [
+  { text: `How ${B} works`, link: '/how-it-works' },
+  { text: 'Crossing the boundary', link: '/boundary' },
+  { text: 'Memory', link: '/performance/memory' },
+  { text: 'App size', link: '/performance/app-size' },
+  { text: 'Performance', link: '/performance/' },
+  { text: 'Case study: Praça', link: '/performance/praca' },
+  { text: 'Crash reporting', link: '/crash-reporting' },
+  { text: 'Design decisions', link: '/decisions/' },
+  { text: 'Measurement notes', link: '/measurements/' },
+];
+
+const reference: DefaultTheme.SidebarItem[] = [
+  { text: 'Language', link: '/language' },
+  { text: 'Store API and behaviour', link: '/store' },
+  { text: 'When not to use a store', link: '/store-when-not' },
+  { text: 'JavaScript support', link: '/js-support' },
+  { text: 'Error codes', link: '/errors/README' },
+  { text: 'Setup in detail', link: '/getting-started' },
+  { text: 'Tooling', link: '/tooling' },
+  { text: 'Troubleshooting', link: '/troubleshooting' },
+];
+
+const community: DefaultTheme.SidebarItem[] = [
+  { text: 'Contributing', link: '/contributing' },
+  { text: 'Roadmap', link: '/roadmap' },
+];
+
 const sidebar: DefaultTheme.SidebarItem[] = [
-  {
-    text: 'Getting started',
-    items: [
-      { text: `What ${B} is`, link: '/introduction' },
-      { text: 'Requirements', link: '/getting-started#requirements' },
-      { text: 'Install in a React Native app', link: '/getting-started#1-get-the-package' },
-      { text: `init and doctor`, link: '/getting-started#3-npx-xtr-init' },
-      { text: 'Your first function', link: '/getting-started#4-write-a-xtrts-file' },
-      { text: 'Debug: JavaScript', link: '/getting-started#5-run-a-debug-build-javascript' },
-      { text: 'Release: native', link: '/getting-started#6-run-a-release-build-native' },
-      { text: 'Expo', link: '/getting-started#expo' },
-      { text: 'Android', link: '/getting-started#android' },
-      { text: 'Editor and lint', link: '/getting-started#editor-and-lint' },
-      { text: 'Troubleshooting', link: '/getting-started#troubleshooting' },
-    ],
-  },
-  {
-    text: 'Examples',
-    items: [
-      { text: 'Overview', link: '/examples/' },
-      { text: 'Word count and top words', link: '/examples/word-count' },
-      { text: 'Geometry over columns', link: '/examples/geometry' },
-      { text: 'State in an exported class', link: '/examples/stateful-class' },
-      { text: 'JSON with a typed shape', link: '/examples/json' },
-      { text: 'Async: off the JavaScript thread', link: '/examples/async' },
-      { text: 'Imports between files', link: '/examples/imports' },
-      { text: 'Enums, spread and rest', link: '/examples/enums-spread' },
-      { text: 'Errors and crash reports', link: '/examples/errors' },
-      { text: 'What to write instead', link: '/examples/fixes' },
-    ],
-  },
-  {
-    text: 'Performance',
-    items: [
-      { text: 'When it pays off', link: '/performance/' },
-      { text: 'Crossing the boundary', link: '/boundary' },
-      { text: 'Case study: Praça', link: '/performance/praca' },
-      { text: 'App size', link: '/performance/app-size' },
-      { text: 'Memory', link: '/performance/memory' },
-      { text: 'Measurement notes', link: '/measurements/' },
-    ],
-  },
-  {
-    text: 'Decisions',
-    items: [
-      { text: 'Design decisions', link: '/decisions/' },
-    ],
-  },
-  {
-    text: 'Reference',
-    items: [
-      { text: 'Language', link: '/language' },
-      { text: 'Stores', link: '/store' },
-      { text: 'When not to use a store', link: '/store-when-not' },
-      { text: 'JavaScript support', link: '/js-support' },
-      { text: 'Error codes', link: '/errors/README' },
-      { text: 'Crash reporting', link: '/crash-reporting' },
-      { text: 'Roadmap', link: '/roadmap' },
-    ],
-  },
+  { text: 'Learn', items: learn },
+  { text: 'Examples', collapsed: true, items: examples },
+  { text: 'Deep dive', items: deepDive },
+  { text: 'Reference', items: reference },
+  { text: 'Community', items: community },
 ];
 
 export default defineConfig({
@@ -109,22 +103,10 @@ export default defineConfig({
   themeConfig: {
     siteTitle: B,
     nav: [
-      { text: 'Getting started', link: '/getting-started' },
-      { text: 'Examples', link: '/examples/' },
-      { text: 'Performance', link: '/performance/' },
-      { text: 'Decisions', link: '/decisions/' },
-      {
-        text: 'Reference',
-        items: [
-          { text: 'Language', link: '/language' },
-          { text: 'Stores', link: '/store' },
-          { text: 'When not to use a store', link: '/store-when-not' },
-          { text: 'JavaScript support', link: '/js-support' },
-          { text: 'Error codes', link: '/errors/README' },
-          { text: 'Crash reporting', link: '/crash-reporting' },
-          { text: 'Roadmap', link: '/roadmap' },
-        ],
-      },
+      { text: 'Learn', items: [...learn, { text: 'Examples', link: '/examples/' }] },
+      { text: 'Deep dive', items: deepDive },
+      { text: 'Reference', items: reference },
+      { text: 'Community', items: community },
       ...versionMenu(),
     ],
     sidebar,
