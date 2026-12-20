@@ -3,7 +3,8 @@
 // same Date, Math… code). With it, tests/c/hermes_run.cpp evaluates a script and writes what it prints with print(…).
 // Without the cache (another machine, Linux) the tests that use it compare against the stored Hermes values.
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -30,22 +31,48 @@ export function tarballHermes(version = exampleVersion()): string | undefined {
 
 const runners = new Map<string, { bin: string; dir: string } | null>();
 
-/** Compiles the runner for `version` (once per process). undefined if that Hermes or clang++ is missing. */
+/**
+ * Hermes extracted and tests/c/hermes_run.cpp compiled, shared by every process that uses this TMPDIR (one per
+ * `npm test`): each test file is a process of its own. Built aside and renamed into place, so no process sees half of it.
+ */
+function shared(tar: string): string | undefined {
+  const source = join(root, 'tests/c/hermes_run.cpp');
+  const key = createHash('sha1').update(`${tar} ${statSync(tar).size} ${statSync(tar).mtimeMs}\n`).update(readFileSync(source)).digest('hex').slice(0, 12);
+  const dir = join(tmpdir(), `xtr-hermes-shared-${key}`);
+  if (existsSync(join(dir, 'hermes_run'))) return dir;
+  const staging = mkdtempSync(join(tmpdir(), 'xtr-hermes-build-'));
+  const x = spawnSync('tar', ['xzf', tar, '-C', staging, './destroot/Library/Frameworks/macosx', './destroot/include'], { encoding: 'utf8' });
+  if (x.status !== 0) return undefined;
+  const d = join(staging, 'destroot');
+  const fw = join(d, 'Library/Frameworks/macosx');
+  // The rpath is the folder's final place, not the one it is built in.
+  const rpath = join(dir, 'destroot/Library/Frameworks/macosx');
+  const cc = spawnSync('clang++', ['-std=c++20', '-O1', source, '-I', join(d, 'include'), '-F', fw, '-framework', 'hermesvm', `-Wl,-rpath,${rpath}`, '-o', join(staging, 'hermes_run')], { encoding: 'utf8' });
+  if (cc.status !== 0) return undefined;
+  try {
+    renameSync(staging, dir);
+  } catch {
+    // Another process put it there first.
+    rmSync(staging, { recursive: true, force: true });
+  }
+  return existsSync(join(dir, 'hermes_run')) ? dir : undefined;
+}
+
+/**
+ * The runner for `version` and a folder of this process's own, with `destroot` in it, for the binaries a test builds.
+ * undefined if that Hermes or clang++ is missing.
+ */
 export function hermes(version?: string): { bin: string; dir: string } | undefined {
   const key = version ?? '';
   if (runners.has(key)) return runners.get(key) ?? undefined;
   runners.set(key, null);
   const tar = tarballHermes(version);
   if (!tar) return undefined;
+  const from = shared(tar);
+  if (!from) return undefined;
   const dir = mkdtempSync(join(tmpdir(), 'xtr-hermes-'));
-  const x = spawnSync('tar', ['xzf', tar, '-C', dir, './destroot/Library/Frameworks/macosx', './destroot/include'], { encoding: 'utf8' });
-  if (x.status !== 0) return undefined;
-  const d = join(dir, 'destroot');
-  const fw = join(d, 'Library/Frameworks/macosx');
-  const bin = join(dir, 'hermes_run');
-  const cc = spawnSync('clang++', ['-std=c++20', '-O1', join(root, 'tests/c/hermes_run.cpp'), '-I', join(d, 'include'), '-F', fw, '-framework', 'hermesvm', `-Wl,-rpath,${fw}`, '-o', bin], { encoding: 'utf8' });
-  if (cc.status !== 0) return undefined;
-  const runner = { bin, dir };
+  symlinkSync(join(from, 'destroot'), join(dir, 'destroot'));
+  const runner = { bin: join(from, 'hermes_run'), dir };
   runners.set(key, runner);
   return runner;
 }

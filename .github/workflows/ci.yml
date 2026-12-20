@@ -15,11 +15,16 @@ concurrency:
 
 jobs:
   test:
-    name: Tests (macOS, iOS and Android toolchains)
+    name: Tests shard ${{ matrix.shard }}/3
     # macOS has Xcode (clang++, xcrun lipo), the Android SDK and an NDK, so the whole suite runs here: compiler,
     # generated Rust against JavaScript, the JSI bridge, Babel and Metro, the iOS build phase and the cargo-ndk build.
     runs-on: macos-15
-    timeout-minutes: 90
+    timeout-minutes: 45
+    # The test files are split over three runners (node --test-shard): a runner has 3 cores.
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
     steps:
       - uses: actions/checkout@v7
 
@@ -80,7 +85,17 @@ jobs:
           cargo ndk --version
 
       - name: Test
-        run: npm test
+        run: npm test -- --test-shard=${{ matrix.shard }}/3 'tests/*.test.ts'
+
+  # The check that branch protection requires. always(): a skipped job would count as passed.
+  tests:
+    name: Tests (macOS, iOS and Android toolchains)
+    if: always()
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: test "${{ needs.test.result }}" = "success"
 
   docs:
     name: Documentation site
