@@ -8,8 +8,8 @@
 // Each version is built from its own sources (a git worktree of the tag), so an old version shows exactly the docs
 // that shipped with it. With no tags yet the site has a single version, main, at /.
 //
-// XTR_DOCS_HOSTNAME (for example https://xtrjs.pages.dev) is the site's address: the version menu, the sitemap and
-// the canonical links use it. Requires the tags in the checkout (in CI: fetch-depth: 0).
+// XTR_DOCS_HOSTNAME (for example https://xtrjs.github.io/xtrjs) is the site's address: the version menu, the sitemap
+// and the canonical links use it, and its path (/xtrjs; none on a domain of its own) goes before every link. Requires the tags in the checkout (in CI: fetch-depth: 0).
 import { execFileSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -19,6 +19,7 @@ import { fileURLToPath } from 'node:url';
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const out = resolve(root, process.env.XTR_DOCS_OUT || 'build/site');
 const hostname = (process.env.XTR_DOCS_HOSTNAME || '').replace(/\/$/, '');
+const prefix = hostname ? new URL(hostname).pathname.replace(/\/$/, '') : '';
 
 const run = (cmd, args, opts = {}) => execFileSync(cmd, args, { stdio: 'inherit', ...opts });
 const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();
@@ -77,7 +78,8 @@ try {
       cwd: dir,
       env: {
         ...process.env,
-        XTR_DOCS_BASE: b.path,
+        XTR_DOCS_BASE: prefix + b.path,
+        XTR_DOCS_PATH: b.path,
         XTR_DOCS_VERSION: b.label,
         XTR_DOCS_VERSIONS: JSON.stringify(versions),
         XTR_DOCS_LATEST: latest?.line ?? '',

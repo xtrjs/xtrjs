@@ -52,7 +52,7 @@ welcome: open an issue before starting on a larger item.
 
 - [ ] CI building the example app in Release on iOS and Android and running it on a simulator and an emulator. CI
   already runs the whole test suite on macOS, including the native libraries built with cargo and cargo-ndk.
-- [ ] The documentation on its own domain (today [xtrjs.pages.dev](https://xtrjs.pages.dev)).
+- [ ] The documentation on its own domain (today [xtrjs.github.io/xtrjs](https://xtrjs.github.io/xtrjs/)).
 - [ ] Publishing to the npm registry. Releases already publish a tarball on GitHub ([releasing.md](releasing.md)); the
   npm step is ready in the workflow and off.
 - [ ] The prelude as an import (`import { f64 } from 'xtrjs'`) instead of a global. Meanwhile the global stays for types,
