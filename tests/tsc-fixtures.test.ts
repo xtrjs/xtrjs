@@ -1,4 +1,4 @@
-// `npx tsc --noEmit` in the app checks the *.xtr.ts files with the prelude (docs/getting-started.md#typescript). The app
+// `npx tsc --noEmit` in the app checks the *.xtr.ts files with the prelude (docs/tooling.md#typescript). The app
 // does not use XTR's compiler options but its own: those of @react-native/typescript-config, whose `lib` lacks
 // es2023.array. Everything XTR compiles has to pass that tsc: here, all the fixtures.
 import { test } from 'node:test';

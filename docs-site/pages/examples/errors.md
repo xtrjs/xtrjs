@@ -1,6 +1,8 @@
 # Errors and crash reports
 
-`throw`, `try`/`catch`/`finally`, the built-in error classes and your own error classes work as in JavaScript. An error that leaves native code reaches the app as a real JavaScript error of the same class, with the same `message`, and with a `stack` that points at your `*.xtr.ts` file.
+In this example you throw and catch errors in native code, and see what your app and your crash reporter receive.
+
+You write `throw`, `try`/`catch`/`finally`, the built-in error classes and your own error classes as you do in JavaScript. An error that leaves native code reaches your app as a real JavaScript error of the same class, with the same `message`. Its `stack` points at your `*.xtr.ts` file.
 
 <<< @/docs-site/examples/geometry-errors.xtr.ts
 
@@ -34,7 +36,7 @@ RangeError: radius must be positive
 "Market"
 ```
 
-A custom error class: `try { stopName(['Central'], 5) } catch (e) { [e instanceof UnknownStopError, e instanceof Error, e.name, e.message, e.stopId] }`. The module recreates the error with its own class, so `instanceof` and the fields work as in JavaScript:
+You can define your own error class. Here is `try { stopName(['Central'], 5) } catch (e) { [e instanceof UnknownStopError, e instanceof Error, e.name, e.message, e.stopId] }`. `instanceof` and the fields work as in JavaScript, because the module recreates the error with its own class:
 
 <!-- check: errors.custom -->
 ```json
@@ -68,9 +70,12 @@ RangeError: radius must be positive
 
 Hermes's own frame of the native call (`at circleArea (native)`) and the JavaScript callers follow. `@sentry/react-native` parses these lines like any other frame: function `checkRadius`, file `…/geometry-errors.xtr.ts`, line 17, in-app; Crashlytics and Bugsnag read the same format. Setup, symbols for native crashes and `npx xtr symbolicate` are in [Crash reporting](../../../docs/crash-reporting.md).
 
-## Notes
+## Rules
 
-- Only errors can be thrown ([TSN009](../../../docs/errors/TSN009.md)). A caught error can be tested with `instanceof`, read (`message`, `name`) and rethrown ([TSN048](../../../docs/errors/TSN048.md)).
-- A custom error class needs a pure constructor ([TSN062](../../../docs/errors/TSN062.md)): the module runs it again in JavaScript with the same arguments.
-- Errors JavaScript itself throws (`reduce` of an empty array, `toFixed(101)`, a wrong `x!`) are the same classes with Hermes's messages. Node and Jest word some of them differently.
-- Natively errors are return values, not unwinding: no cost on the success path, except that a loop that may stop at any element cannot be vectorized ([Errors](../../../docs/language.md#errors)).
+- Throw only errors ([TSN009](../../../docs/errors/TSN009.md)). You can test a caught error with `instanceof`, read it (`message`, `name`) and rethrow it ([TSN048](../../../docs/errors/TSN048.md)).
+- A custom error class needs a pure constructor ([TSN062](../../../docs/errors/TSN062.md)), one with no side effects: the module runs it again in JavaScript with the same arguments.
+- Errors JavaScript itself throws (`reduce` of an empty array, `toFixed(101)`, a wrong `x!`) are the same classes with Hermes's messages (Hermes is the JavaScript engine). Node and Jest word some of them differently.
+
+## What errors cost
+
+Natively errors are return values, not unwinding. There is no cost on the success path, except that a loop that may stop at any element cannot be vectorized ([Errors](../../../docs/language.md#errors)).

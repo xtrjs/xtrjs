@@ -26,7 +26,7 @@ const MEASUREMENTS: Record<string, string> = {
 };
 
 /** Top-level docs/ files that are pages (the others are not part of the site). */
-const DOCS = ['getting-started.md', 'language.md', 'store.md', 'store-when-not.md', 'js-support.md', 'boundary.md', 'crash-reporting.md', 'roadmap.md'];
+const DOCS = ['quick-start.md', 'installation.md', 'ai-setup.md', 'your-first-file.md', 'stores.md', 'how-it-works.md', 'getting-started.md', 'tooling.md', 'troubleshooting.md', 'language.md', 'store.md', 'store-when-not.md', 'js-support.md', 'boundary.md', 'crash-reporting.md', 'roadmap.md'];
 
 /** The URL path (as a .md path under the site) of a markdown file of the repository, or undefined if it is not a page. */
 export function pageOf(repoPath: string): string | undefined {
@@ -36,13 +36,14 @@ export function pageOf(repoPath: string): string | undefined {
     const m = MEASUREMENTS[repoPath.slice('docs/measurements/'.length)];
     return m && `measurements/${m}`;
   }
+  if (repoPath === 'CONTRIBUTING.md') return 'contributing.md';
   const top = repoPath.startsWith('docs/') ? repoPath.slice('docs/'.length) : '';
   return DOCS.includes(top) ? top : undefined;
 }
 
 /** srcExclude for srcDir = the repository: everything that is not docs/ or docs-site/pages/, and the non-pages inside. */
 export function excluded(): string[] {
-  const out = readdirSync(REPO).filter((e) => e !== 'docs' && e !== 'docs-site').map((e) => (statSync(join(REPO, e)).isDirectory() ? `${e}/**` : e));
+  const out = readdirSync(REPO).filter((e) => e !== 'docs' && e !== 'docs-site' && !pageOf(e)).map((e) => (statSync(join(REPO, e)).isDirectory() ? `${e}/**` : e));
   for (const e of readdirSync(join(REPO, 'docs'))) {
     const p = `docs/${e}`;
     if (statSync(join(REPO, p)).isDirectory()) {

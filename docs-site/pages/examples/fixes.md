@@ -1,14 +1,22 @@
 # What to write instead
 
-The most common rejections, as found migrating real code. For each one: the code, the compiler's message (produced by the compiler when this site is built, so it is always the current text), and a version that compiles with the same meaning. The test suite checks that each *before* file is rejected with its code and each *after* file compiles.
+Sometimes the compiler rejects code that is valid TypeScript. This page shows the most common cases, found while migrating real code, and how to rewrite each one.
 
-Every code has a page with the full rule in the [error reference](../../../docs/errors/README.md). Two hints are lint warnings rather than errors: [TSN140 and TSN141](../../../docs/boundary.md#the-hint-xtrjsboundary-cost) point out exports that copy more across the boundary than they compute.
+For each case you get:
+
+1. the code that is rejected,
+2. the compiler's message (produced by the compiler when this site is built, so it is always the current text),
+3. a version that compiles with the same meaning.
+
+The test suite checks that each *before* file is rejected with its code and each *after* file compiles.
+
+Every code has a page with the full rule in the [error reference](../../../docs/errors/README.md). Two hints are lint warnings rather than errors: [TSN140 and TSN141](../../../docs/boundary.md#the-hint-xtrjsboundary-cost) point out exports that copy more across the boundary (between JavaScript and native code) than they compute.
 
 <a id="tsn135"></a>
 
 ## TSN135: An element that may not exist
 
-Out of range JavaScript reads `undefined`, which a `number` cannot hold natively. Give a default, check the length, or return `number | undefined`.
+When you read past the end of an array, JavaScript gives you `undefined`. A native `number` cannot hold that. Give a default, check the length, or return `number | undefined`.
 
 Before:
 
@@ -28,7 +36,7 @@ More: [TSN135](../../../docs/errors/TSN135.md).
 
 ## TSN110: A number where an integer is required
 
-JavaScript would truncate, wrap or throw depending on the method. Say which: `i32(x)` truncates and saturates, `x | 0` wraps like JavaScript.
+With a fraction, JavaScript would truncate, wrap or throw, depending on the method. Say which you want: `i32(x)` truncates and saturates, `x | 0` wraps like JavaScript.
 
 Before:
 
@@ -48,7 +56,7 @@ More: [TSN110](../../../docs/errors/TSN110.md).
 
 ## TSN017: A part of an object stored or returned
 
-In JavaScript it would be the same object; natively a copy. Build a new value from its fields.
+In JavaScript you would get the same object; natively you would get a copy. Build a new value from its fields.
 
 Before:
 
@@ -68,7 +76,7 @@ More: [TSN017](../../../docs/errors/TSN017.md).
 
 ## TSN013: Two types on the sides of `||`
 
-`n || 'none'` would be a `number | string`, a union the language does not have. Choose one type.
+`n || 'none'` would be a `number | string`, a union XTR does not have. Choose one type.
 
 Before:
 
@@ -88,7 +96,7 @@ More: [TSN013](../../../docs/errors/TSN013.md).
 
 ## TSN011: `Record<string, T>` and other unsupported types
 
-Objects with dynamic keys order integer-like keys first in JavaScript. Use a `Map`, which has one order everywhere.
+In JavaScript, objects with dynamic keys put integer-like keys first. Use a `Map`, which has one order everywhere.
 
 Before:
 
@@ -108,7 +116,7 @@ More: [TSN011](../../../docs/errors/TSN011.md).
 
 ## TSN064: Module state
 
-A top-level `let` would exist twice: in the JavaScript module and in Rust. Keep state in an exported class instance.
+A top-level `let` would exist twice: once in the JavaScript module and once in Rust. Keep your state in an exported class instance.
 
 Before:
 
@@ -128,7 +136,7 @@ More: [TSN064](../../../docs/errors/TSN064.md).
 
 ## TSN090: A public field on an exported class
 
-Natively the state lives in Rust, so JavaScript must not see fields. Make them `#private` and expose getters.
+Natively the state lives in Rust, so JavaScript must not see the fields. Make them `#private` and expose getters.
 
 Before:
 
@@ -148,7 +156,7 @@ More: [TSN090](../../../docs/errors/TSN090.md).
 
 ## TSN126: `JSON.parse` without a type
 
-Natively the text is read straight into the declared type. Declare it.
+Natively the text is read straight into the type you declare. So declare one.
 
 Before:
 
@@ -168,7 +176,7 @@ More: [TSN126](../../../docs/errors/TSN126.md).
 
 ## TSN100: An import from a plain `.ts` file
 
-That module exists only in JavaScript. Move what native code needs into a `*.xtr.ts` file.
+A plain `.ts` module exists only in JavaScript. Move what native code needs into a `*.xtr.ts` file.
 
 Before:
 
@@ -192,7 +200,7 @@ More: [TSN100](../../../docs/errors/TSN100.md).
 
 ## TSN099: A `switch` over a numeric enum without `default`
 
-TypeScript accepts any number as the enum, so JavaScript could fall through and return `undefined`. Add a `default` that throws or returns.
+TypeScript accepts any number as the enum. So JavaScript could fall through every `case` and return `undefined`. Add a `default` that throws or returns.
 
 Before:
 
@@ -212,7 +220,7 @@ More: [TSN099](../../../docs/errors/TSN099.md).
 
 ## TSN116: A function passed from JavaScript
 
-Native code would have to go back to the JavaScript thread for every call. Keep the functions in the file and pass a value that picks one.
+With a function from JavaScript, native code would have to go back to the JavaScript thread for every call. Keep your functions in the file and pass a value that picks one.
 
 Before:
 
@@ -232,7 +240,7 @@ More: [TSN116](../../../docs/errors/TSN116.md).
 
 ## TSN010: An async export that changes its parameter
 
-An async export runs on a worker while JavaScript keeps running, so it gets copies. Return the new value.
+An async export runs on a worker thread while JavaScript keeps running, so it gets copies of your data. Return the new value.
 
 Before:
 
@@ -252,7 +260,7 @@ More: [TSN010](../../../docs/errors/TSN010.md).
 
 ## TSN008: Regular expressions
 
-No engine with Hermes's exact semantics yet. Use the string methods or a loop over the characters.
+XTR has no engine yet with the exact behaviour of Hermes (the JavaScript engine). Use the string methods or a loop over the characters.
 
 Before:
 
@@ -272,7 +280,7 @@ More: [TSN008](../../../docs/errors/TSN008.md).
 
 ## TSN044: `export default`
 
-Every export is a name in `global.__xtr`. Use a named export.
+Every export is a name in `global.__xtr`, so it needs one. Use a named export.
 
 Before:
 
@@ -292,7 +300,7 @@ More: [TSN044](../../../docs/errors/TSN044.md).
 
 ## TSN001: `any`
 
-Native code needs a concrete type for every value. Declare the shape.
+Native code needs a concrete type for every value. Declare the shape of your data.
 
 Before:
 
@@ -312,7 +320,7 @@ More: [TSN001](../../../docs/errors/TSN001.md).
 
 ## TSN003: `==` and `!=`
 
-Loose equality converts its operands first. Use `===` and `!==`.
+Loose equality converts its operands before comparing. Use `===` and `!==`.
 
 Before:
 

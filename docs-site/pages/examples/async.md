@@ -1,6 +1,8 @@
 # Async: off the JavaScript thread
 
-An exported `async` function runs on a pool of 2–4 worker threads and resolves a `Promise`. The JavaScript thread is free at once, and `Promise.all` over XTR calls runs them in parallel.
+In this example you run a slow calculation without freezing the screen. You mark the exported function `async`, and `await` it.
+
+An exported `async` function runs off the JavaScript thread, on a pool of 2–4 worker threads, and returns a `Promise`. The JavaScript thread is free at once. `Promise.all` over XTR calls runs them in parallel.
 
 <<< @/docs-site/examples/closest-pair.xtr.ts
 
@@ -26,12 +28,12 @@ For the 1,500 values the test generates with a fixed seed, both give:
 0.06612390279769897
 ```
 
-## What changes, and what does not
+## Rules to know
 
-- **Arguments are copied** on the JavaScript thread before the call returns its promise (JavaScript could write or detach a typed array while a worker reads it). An exported `async` function cannot change its parameters ([TSN010](../../../docs/errors/TSN010.md)): return a new value instead.
-- **`await`** only of another XTR `async` function, or the one timer `await new Promise((r) => setTimeout(r, ms))`. Awaiting a JavaScript promise is TSN010: native code would need the JavaScript thread.
+- **Return a new value; do not change your parameters.** An exported `async` function cannot change them ([TSN010](../../../docs/errors/TSN010.md)). Your arguments are copied on the JavaScript thread before the call returns its promise, because JavaScript could write or detach a typed array while a worker reads it.
+- **Only `await` two things:** another XTR `async` function, or the one timer `await new Promise((r) => setTimeout(r, ms))`. Awaiting a JavaScript promise is TSN010: native code would need the JavaScript thread.
+- **Do not pass functions.** They never cross into async code or to JavaScript ([TSN116](../../../docs/errors/TSN116.md)).
 - **Results are the same; timing is not.** In JavaScript the body runs on the JavaScript thread until its first `await`; natively it runs later on a worker. `console` from a worker is sent to the JavaScript thread and awaited ([Async functions](../../../docs/language.md#async-functions)).
-- **Functions never cross** into async code or to JavaScript ([TSN116](../../../docs/errors/TSN116.md)).
 
 ## Measured
 
@@ -44,4 +46,4 @@ The closest pair of 4,000 numbers (8 million pairs), from the [boundary guide](.
 | native `async`: the JavaScript thread blocked | **0.02 ms** | **0.03 ms** |
 | native `async`, four parts with `Promise.all` | 1.78 ms | 3.60 ms |
 
-Use `async` for work longer than a frame (8–16 ms); for short work the synchronous call is simpler and as fast.
+Use `async` for work longer than a frame (8–16 ms). For short work, the synchronous call is simpler and as fast.

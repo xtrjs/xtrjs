@@ -1,10 +1,8 @@
 # Examples
 
-Each example is a real `*.xtr.ts` file in `docs-site/examples/` of the repository, shown here as it is. The test suite (`tests/docs-examples.test.ts`) keeps them honest:
+Here you find small, complete examples of what you can write in XTR. Pick the one closest to your problem.
 
-- all of them compile together, as one app's Release build would compile them, and the Rust crate builds;
-- every call on these pages runs through the real JSI bridge in Hermes (React Native 0.88 and 0.89's Hermes), natively and as plain JavaScript in the same engine, and the two results must be equal;
-- the results printed on these pages are checked against what the native code returns, so they cannot drift.
+Each example is a real `*.xtr.ts` file, shown as it is. To try one in your app, copy the file into your `src/` folder and import it without the `.ts` extension (`import { topWords } from './word-count.xtr'`).
 
 | example | what it shows |
 |---|---|
@@ -18,4 +16,10 @@ Each example is a real `*.xtr.ts` file in `docs-site/examples/` of the repositor
 | [Errors and crash reports](./errors.md) | `try`/`catch`/`finally`, custom error classes, the `stack` Sentry shows |
 | [What to write instead](./fixes.md) | the most common rejections: the message, then the fix |
 
-To try one in an app, copy the file into your `src/` folder and import it without the `.ts` extension (`import { topWords } from './word-count.xtr'`).
+## Why you can trust these pages
+
+The files live in `docs-site/examples/` of the repository, and the test suite (`tests/docs-examples.test.ts`) keeps them honest:
+
+- all of them compile together, as one app's Release build would compile them, and the Rust crate builds;
+- every call on these pages runs through the real JSI bridge (the link between JavaScript and native code) in Hermes, the JavaScript engine (React Native 0.88 and 0.89's Hermes). It runs natively and as plain JavaScript in the same engine, and the two results must be equal;
+- the results printed on these pages are checked against what the native code returns, so they cannot drift.

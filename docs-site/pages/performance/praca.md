@@ -1,8 +1,12 @@
 # Case study: Praça
 
+Here you see what happened when a real app moved its core to XTR: how much faster it got, and what the port found.
+
 [Praça](https://getpraca.app) is the city app of Covilhã, Portugal, starting with its buses: arrival times at your stop, buses moving live on a map, journey planning and timetables that work offline, on iPhone and Android, with no account and no ads. It is built with React Native (Expo SDK 58, a pnpm monorepo).
 
-Its core, walking routes over a street graph (`StreetGraph`), trip search over a timetable (`TripPlanner`), placing stops on a line (`snapStops`) and distances, first existed as **hand-written Rust** exposed through UniFFI. It was then ported to XTR in an experimental branch (the version in the stores does not use XTR): four `*.xtr.ts` files in a workspace package, which also run as JavaScript in its Vitest and Jest suites.
+The app's core does four things: walking routes over a street graph (`StreetGraph`), trip search over a timetable (`TripPlanner`), placing stops on a line (`snapStops`) and distances. It first existed as **hand-written Rust** exposed through UniFFI (a tool that generates the bindings).
+
+Then it was ported to XTR in an experimental branch: four `*.xtr.ts` files in a workspace package, which also run as JavaScript in its Vitest and Jest suites. The version in the stores does not use XTR.
 
 ## On screen
 
@@ -22,7 +26,9 @@ The sorting and filtering figures in the video do not come from Praça. They wer
 
 ## Before: no state across calls
 
-The first port had only exported functions. Every call re-sent and re-walked its data: 28 parameters per walking-path call, timetables re-scanned on every trip search, the graph indexed in JavaScript. It measured **15–35 % slower than the hand-written Rust core** (an early measurement; no note of it is in the repository). That cost is what led to [exported classes](../examples/stateful-class.md): `StreetGraph` and `TripPlanner` now receive their data once (as `Float64Array`s) and keep it natively; each walk or search passes a few numbers. In that migration the stateless version measured 273 ms against 244 ms with the exported classes ([boundary guide](../../../docs/boundary.md#1-state-in-an-exported-class)).
+The first port had only exported functions. Every call re-sent and re-walked its data: 28 parameters per walking-path call, timetables re-scanned on every trip search, the graph indexed in JavaScript. It measured **15–35 % slower than the hand-written Rust core** (an early measurement; no note of it is in the repository).
+
+That cost is what led to [exported classes](../examples/stateful-class.md). `StreetGraph` and `TripPlanner` now receive their data once (as `Float64Array`s) and keep it natively. Each walk or search passes only a few numbers. In that migration the stateless version measured 273 ms against 244 ms with the exported classes ([boundary guide](../../../docs/boundary.md#1-state-in-an-exported-class)).
 
 ## Now: against JavaScript, on the simulator and the emulator
 

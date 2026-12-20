@@ -1,15 +1,23 @@
 # When not to use a store
 
-A store of `xtrjs/store` keeps state and the logic that changes it in native code. That pays off when the logic does a
-lot of work per change, and costs more than plain JavaScript when it does little. This page is for choosing: read it
-before [Stores](store.md).
+A store of `xtrjs/store` keeps state, and the logic that changes it, in native code. That pays off when the logic does a
+lot of work per change. It costs more than plain JavaScript when it does little.
 
-Every number was measured on the device it names, and every time is a median. Most come from the final code. A few cases, marked **prototype**, were
-measured only on an early prototype that is not in the repository: a plain exported class with a hand-written JavaScript wrapper,
-before `Store` and `Table` existed (2026-12-14 and 15). Where nothing was measured, the
-page says so.
+This page helps you choose. Read it before the [store reference](store.md). It starts with a short answer, then shows
+where a store wins, where it ties or loses, and what it costs to adopt. If you have never used a store, see
+[Stores](stores.md).
+
+About the numbers:
+
+- Each one was measured on the device it names, and every time is a median.
+- Most come from the final code.
+- A few cases, marked **prototype**, were measured only on an early prototype that is not in the repository: a plain
+  exported class with a hand-written JavaScript wrapper, before `Store` and `Table` existed (2026-12-14 and 15).
+- Where nothing was measured, the page says so.
 
 ## In short
+
+Find the row that looks like your state.
 
 | your state | choose |
 |---|---|
@@ -22,11 +30,17 @@ page says so.
 
 ## Where it clearly wins
 
-Final code, Release builds, 100,000 rows, a tick of 1,000 new prices 60 times a second, React rendering a top 20 and a
-list. Zustand keeps the rows as an immutable array and makes a new one on every tick (`items.map`), the common way to
-keep a list in Zustand. Tick → commit counts the ticks that change what the screen shows. The run of
-[Cost of tables](store.md#cost-of-tables): 2026-12-17, medians of 3 runs (measured before the `Table` hashers were
-[seeded](../benchmarks/hash/README.md), like the other numbers on this page).
+A large list that changes many times a second is where a store does best. It also saves and loads large state faster.
+
+The test: final code, Release builds, 100,000 rows, a tick of 1,000 new prices 60 times a second, React rendering a
+top 20 and a list.
+
+Zustand keeps the rows as an immutable array and makes a new one on every tick (`items.map`), the common way to
+keep a list in Zustand.
+
+**Tick → commit** is the time from a price tick until React commits the update. It counts the ticks that change
+what the screen shows. The run of [Cost of tables](store.md#cost-of-tables): 2026-12-17, medians of 3 runs (measured
+before the `Table` hashers were [seeded](../benchmarks/hash/README.md), like the other numbers on this page).
 
 | | iPhone 16: Zustand | store | moto g8 plus: Zustand | store |
 |---|---|---|---|---|
@@ -54,13 +68,16 @@ against 9.8 ms and 56 ms for the prototype's native class.
 
 ## Where it ties or loses
 
-- **Small state.** Each action and each read is a call into native code, and an almost empty native call already costs
-  more than the same call in Hermes: 0.121 µs against 0.017 µs on the iPhone 16, 0.833 µs against 0.078 µs on the moto
-  g8 plus ([device round](measurements/devices-2026-12-13.md)). On an Apple M1 Pro, `extends Store` adds 0.17 µs to an
-  action without subscribers ([Cost](store.md#cost)). The final store was not measured against a JavaScript store for a
-  few fields. The **prototype** was: a counter, increment and read, took 0.49 µs against 0.48 µs with Zustand on the
-  iPhone 16 (a tie) and 3.61 µs against 2.72 µs on the moto g8 plus, and about twice as long as a plain JavaScript
-  object changed in place (0.33 against 0.18 µs on the iPhone, 2.15 against 1.11 µs on the moto).
+Here a store gains nothing, or is slower than plain JavaScript.
+
+- **Small state.** Each action and each read is a call into native code.
+  - An almost empty native call already costs more than the same call in Hermes: 0.121 µs against 0.017 µs on the
+    iPhone 16, 0.833 µs against 0.078 µs on the moto g8 plus ([device round](measurements/devices-2026-12-13.md)).
+  - On an Apple M1 Pro, `extends Store` adds 0.17 µs to an action without subscribers ([Cost](store.md#cost)).
+  - The final store was not measured against a JavaScript store for a few fields. The **prototype** was: a counter,
+    increment and read, took 0.49 µs against 0.48 µs with Zustand on the iPhone 16 (a tie) and 3.61 µs against 2.72 µs
+    on the moto g8 plus, and about twice as long as a plain JavaScript object changed in place (0.33 against 0.18 µs
+    on the iPhone, 2.15 against 1.11 µs on the moto).
 - **One change at a time, against a JavaScript store that changes in place.** The final table changes one price in
   0.47 µs on the iPhone 16 and 2.97 µs on the moto g8 plus, without subscribers. The JavaScript side was measured only
   on the **prototype**: 0.76 µs native against 0.90 µs in JavaScript on the iPhone, 4.27 against 4.04 µs on the moto:
@@ -82,6 +99,8 @@ For choices inside a store (plain fields or a table), see
 [When a table is the wrong tool](store.md#when-a-table-is-the-wrong-tool).
 
 ## What it costs to adopt
+
+Before you add a store, count these costs.
 
 - **A typed subset of TypeScript.** The store's file is a `*.xtr.ts` file: `i32` and `f64`, no `any`, the rules of
   [the language](language.md) and those of stores ([Declaring a store](store.md#declaring-a-store)). A table's rows are
