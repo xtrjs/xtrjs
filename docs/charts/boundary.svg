@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="800" viewBox="0 0 880 800" role="img" aria-labelledby="boundary-title boundary-desc">
+<title id="boundary-title">What crosses decides: one cheap pass against a sort</title>
+<desc id="boundary-desc">Bar chart, log scale, of JavaScript time divided by native time for 100,000 elements on the iOS simulator and the Android emulator. For one cheap pass (a sum), Float64Array, columns, a string and Map win, while number[], records and string[] lose, by up to 14 times on Android. For a sort, every kind of value wins. Source: docs/boundary.md.</desc>
+<style>
+.bg{fill:#ffffff;stroke:rgba(11,11,11,0.10)}
+.t1{fill:#191919}.t2{fill:#666666}
+.grid{stroke:#e7e7e7}.axis{stroke:#c2c2c2}
+.s0{fill:#257de0}.s1{fill:#f47230}
+.js{fill:#9a9a9a}.nat{fill:#6a4ce2}
+text{font-family:system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif}
+.code{font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:0.94em}
+@media (prefers-color-scheme:dark){
+.bg{fill:#191919;stroke:rgba(255,255,255,0.10)}
+.t1{fill:#efefef}.t2{fill:#9c9c9c}
+.grid{stroke:#303030}.axis{stroke:#474747}
+.s0{fill:#338ced}.s1{fill:#e76624}
+.js{fill:#6e6e6e}.nat{fill:#9887ef}
+}</style>
+<rect class="bg" x="0.5" y="0.5" width="879" height="799" rx="10"/>
+<text x="28" y="44" class="t1" font-size="17" font-weight="600">What crosses decides: one cheap pass against a sort</text>
+<text x="28" y="66" class="t2" font-size="13">JavaScript time ÷ native time, 100,000 elements. Bars to the right: the export is faster than JavaScript.</text>
+<line x1="361.2" y1="130" x2="361.2" y2="734" class="grid" stroke-width="1"/>
+<line x1="582.1" y1="130" x2="582.1" y2="734" class="grid" stroke-width="1"/>
+<line x1="692.6" y1="130" x2="692.6" y2="734" class="grid" stroke-width="1"/>
+<line x1="471.7" y1="130" x2="471.7" y2="734" class="axis" stroke-width="1"/>
+<path d="M471.7,162H638.2A4,4 0 0 1 642.2,166V169A4,4 0 0 1 638.2,173H471.7Z" class="s0"/>
+<path d="M471.7,176H635.4A4,4 0 0 1 639.4,180V183A4,4 0 0 1 635.4,187H471.7Z" class="s1"/>
+<path d="M471.7,201H411.1A4,4 0 0 0 407.1,205V208A4,4 0 0 0 411.1,212H471.7Z" class="s0"/>
+<path d="M471.7,215H348.1A4,4 0 0 0 344.1,219V222A4,4 0 0 0 348.1,226H471.7Z" class="s1"/>
+<path d="M471.7,240H377.8A4,4 0 0 0 373.8,244V247A4,4 0 0 0 377.8,251H471.7Z" class="s0"/>
+<path d="M471.7,254H348.1A4,4 0 0 0 344.1,258V261A4,4 0 0 0 348.1,265H471.7Z" class="s1"/>
+<path d="M471.7,279H645.8A4,4 0 0 1 649.8,283V286A4,4 0 0 1 645.8,290H471.7Z" class="s0"/>
+<path d="M471.7,293H640.9A4,4 0 0 1 644.9,297V300A4,4 0 0 1 640.9,304H471.7Z" class="s1"/>
+<path d="M471.7,318H511.6A4,4 0 0 1 515.6,322V325A4,4 0 0 1 511.6,329H471.7Z" class="s0"/>
+<path d="M471.7,332H480.3A4,4 0 0 1 484.3,336V339A4,4 0 0 1 480.3,343H471.7Z" class="s1"/>
+<path d="M471.7,357H627.5A4,4 0 0 1 631.5,361V364A4,4 0 0 1 627.5,368H471.7Z" class="s0"/>
+<path d="M471.7,371H632.4A4,4 0 0 1 636.4,375V378A4,4 0 0 1 632.4,382H471.7Z" class="s1"/>
+<path d="M471.7,396H390.7A4,4 0 0 0 386.7,400V403A4,4 0 0 0 390.7,407H471.7Z" class="s0"/>
+<path d="M471.7,410H360.2A4,4 0 0 0 356.2,414V417A4,4 0 0 0 360.2,421H471.7Z" class="s1"/>
+<path d="M471.7,461H531.7A4,4 0 0 1 535.7,465V468A4,4 0 0 1 531.7,472H471.7Z" class="s0"/>
+<path d="M471.7,475H487.1A4,4 0 0 1 491.1,479V482A4,4 0 0 1 487.1,486H471.7Z" class="s1"/>
+<path d="M471.7,500H558.2A4,4 0 0 1 562.2,504V507A4,4 0 0 1 558.2,511H471.7Z" class="s0"/>
+<path d="M471.7,514H548.6A4,4 0 0 1 552.6,518V521A4,4 0 0 1 548.6,525H471.7Z" class="s1"/>
+<path d="M471.7,539H542.9A4,4 0 0 1 546.9,543V546A4,4 0 0 1 542.9,550H471.7Z" class="s0"/>
+<path d="M471.7,553H523.5A4,4 0 0 1 527.5,557V560A4,4 0 0 1 523.5,564H471.7Z" class="s1"/>
+<path d="M471.7,578H550.3A4,4 0 0 1 554.3,582V585A4,4 0 0 1 550.3,589H471.7Z" class="s0"/>
+<path d="M471.7,592H521.9A4,4 0 0 1 525.9,596V599A4,4 0 0 1 521.9,603H471.7Z" class="s1"/>
+<path d="M471.7,617H555.2A4,4 0 0 1 559.2,621V624A4,4 0 0 1 555.2,628H471.7Z" class="s0"/>
+<path d="M471.7,631H534.2A4,4 0 0 1 538.2,635V638A4,4 0 0 1 534.2,642H471.7Z" class="s1"/>
+<path d="M471.7,656H600.7A4,4 0 0 1 604.7,660V663A4,4 0 0 1 600.7,667H471.7Z" class="s0"/>
+<path d="M471.7,670H600.7A4,4 0 0 1 604.7,674V677A4,4 0 0 1 600.7,681H471.7Z" class="s1"/>
+<path d="M471.7,695H524.9A4,4 0 0 1 528.9,699V702A4,4 0 0 1 524.9,706H471.7Z" class="s0"/>
+<path d="M471.7,709H511.6A4,4 0 0 1 515.6,713V716A4,4 0 0 1 511.6,720H471.7Z" class="s1"/>
+<rect x="28" y="85" width="10" height="10" rx="2" class="s0"/>
+<text x="44" y="94" class="t1" font-size="13">iOS simulator</text>
+<rect x="162.64000000000001" y="85" width="10" height="10" rx="2" class="s1"/>
+<text x="178.6" y="94" class="t1" font-size="13">Android emulator</text>
+<text x="463.7" y="122" class="t2" font-size="12" text-anchor="end">← native slower</text>
+<text x="479.7" y="122" class="t2" font-size="12">native faster →</text>
+<text x="746" y="122" class="t2" font-size="12">JS ÷ native</text>
+<text x="28" y="154" class="t1" font-size="13" font-weight="600">Sum (one cheap pass)</text>
+<text x="28" y="179" class="t1" font-size="13"><tspan class="code">Float64Array</tspan></text>
+<rect x="732" y="164" width="7" height="7" rx="1.5" class="s0"/>
+<text x="746" y="171.5" class="t2" font-size="12">35×</text>
+<rect x="732" y="178" width="7" height="7" rx="1.5" class="s1"/>
+<text x="746" y="185.5" class="t2" font-size="12">33×</text>
+<text x="28" y="218" class="t1" font-size="13"><tspan class="code">number[]</tspan></text>
+<rect x="732" y="203" width="7" height="7" rx="1.5" class="s0"/>
+<text x="746" y="210.5" class="t2" font-size="12">0.26×</text>
+<rect x="732" y="217" width="7" height="7" rx="1.5" class="s1"/>
+<text x="746" y="224.5" class="t2" font-size="12">0.07×</text>
+<text x="28" y="257" class="t1" font-size="13">records</text>
+<rect x="732" y="242" width="7" height="7" rx="1.5" class="s0"/>
+<text x="746" y="249.5" class="t2" font-size="12">0.13×</text>
+<rect x="732" y="256" width="7" height="7" rx="1.5" class="s1"/>
+<text x="746" y="263.5" class="t2" font-size="12">0.07×</text>
+<text x="28" y="296" class="t1" font-size="13">columns (two <tspan class="code">Float64Array</tspan>)</text>
+<rect x="732" y="281" width="7" height="7" rx="1.5" class="s0"/>
+<text x="746" y="288.5" class="t2" font-size="12">41×</text>
+<rect x="732" y="295" width="7" height="7" rx="1.5" class="s1"/>
+<text x="746" y="302.5" class="t2" font-size="12">37×</text>
+<text x="28" y="335" class="t1" font-size="13"><tspan class="code">Map</tspan></text>
+<rect x="732" y="320" width="7" height="7" rx="1.5" class="s0"/>
+<text x="746" y="327.5" class="t2" font-size="12">2.5×</text>
+<rect x="732" y="334" width="7" height="7" rx="1.5" class="s1"/>
+<text x="746" y="341.5" class="t2" font-size="12">1.3×</text>
+<text x="28" y="374" class="t1" font-size="13"><tspan class="code">string</tspan></text>
+<rect x="732" y="359" width="7" height="7" rx="1.5" class="s0"/>
+<text x="746" y="366.5" class="t2" font-size="12">28×</text>
+<rect x="732" y="373" width="7" height="7" rx="1.5" class="s1"/>
+<text x="746" y="380.5" class="t2" font-size="12">31×</text>
+<text x="28" y="413" class="t1" font-size="13"><tspan class="code">string[]</tspan></text>
+<rect x="732" y="398" width="7" height="7" rx="1.5" class="s0"/>
+<text x="746" y="405.5" class="t2" font-size="12">0.17×</text>
+<rect x="732" y="412" width="7" height="7" rx="1.5" class="s1"/>
+<text x="746" y="419.5" class="t2" font-size="12">0.09×</text>
+<text x="28" y="453" class="t1" font-size="13" font-weight="600">Sort (O(n log n))</text>
+<text x="28" y="478" class="t1" font-size="13"><tspan class="code">Float64Array</tspan></text>
+<rect x="732" y="463" width="7" height="7" rx="1.5" class="s0"/>
+<text x="746" y="470.5" class="t2" font-size="12">3.8×</text>
+<rect x="732" y="477" width="7" height="7" rx="1.5" class="s1"/>
+<text x="746" y="484.5" class="t2" font-size="12">1.5×</text>
+<text x="28" y="517" class="t1" font-size="13"><tspan class="code">number[]</tspan></text>
+<rect x="732" y="502" width="7" height="7" rx="1.5" class="s0"/>
+<text x="746" y="509.5" class="t2" font-size="12">6.6×</text>
+<rect x="732" y="516" width="7" height="7" rx="1.5" class="s1"/>
+<text x="746" y="523.5" class="t2" font-size="12">5.4×</text>
+<text x="28" y="556" class="t1" font-size="13">records</text>
+<rect x="732" y="541" width="7" height="7" rx="1.5" class="s0"/>
+<text x="746" y="548.5" class="t2" font-size="12">4.8×</text>
+<rect x="732" y="555" width="7" height="7" rx="1.5" class="s1"/>
+<text x="746" y="562.5" class="t2" font-size="12">3.2×</text>
+<text x="28" y="595" class="t1" font-size="13">columns (two <tspan class="code">Float64Array</tspan>)</text>
+<rect x="732" y="580" width="7" height="7" rx="1.5" class="s0"/>
+<text x="746" y="587.5" class="t2" font-size="12">5.6×</text>
+<rect x="732" y="594" width="7" height="7" rx="1.5" class="s1"/>
+<text x="746" y="601.5" class="t2" font-size="12">3.1×</text>
+<text x="28" y="634" class="t1" font-size="13"><tspan class="code">Map</tspan></text>
+<rect x="732" y="619" width="7" height="7" rx="1.5" class="s0"/>
+<text x="746" y="626.5" class="t2" font-size="12">6.2×</text>
+<rect x="732" y="633" width="7" height="7" rx="1.5" class="s1"/>
+<text x="746" y="640.5" class="t2" font-size="12">4.0×</text>
+<text x="28" y="673" class="t1" font-size="13"><tspan class="code">string</tspan></text>
+<rect x="732" y="658" width="7" height="7" rx="1.5" class="s0"/>
+<text x="746" y="665.5" class="t2" font-size="12">16×</text>
+<rect x="732" y="672" width="7" height="7" rx="1.5" class="s1"/>
+<text x="746" y="679.5" class="t2" font-size="12">16×</text>
+<text x="28" y="712" class="t1" font-size="13"><tspan class="code">string[]</tspan></text>
+<rect x="732" y="697" width="7" height="7" rx="1.5" class="s0"/>
+<text x="746" y="704.5" class="t2" font-size="12">3.3×</text>
+<rect x="732" y="711" width="7" height="7" rx="1.5" class="s1"/>
+<text x="746" y="718.5" class="t2" font-size="12">2.5×</text>
+<text x="361.2" y="750" class="t2" font-size="12" text-anchor="middle">10× slower</text>
+<text x="471.7" y="750" class="t2" font-size="12" text-anchor="middle">even</text>
+<text x="582.1" y="750" class="t2" font-size="12" text-anchor="middle">10× faster</text>
+<text x="692.6" y="750" class="t2" font-size="12" text-anchor="middle">100× faster</text>
+<text x="28" y="778" class="t2" font-size="11">Source: docs/boundary.md</text>
+</svg>

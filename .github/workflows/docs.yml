@@ -1,0 +1,57 @@
+name: Docs
+
+# Publishes the documentation site on Cloudflare Pages: on every push to main (/next/, or / while there is no
+# release) and on every release tag (the new version becomes / and the previous line moves to /X.Y/).
+# Every version is rebuilt from its own tag each time (scripts/build-docs.mjs).
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-deploy
+  cancel-in-progress: false
+
+env:
+  # The site's address. Change it here (and connect the domain in Cloudflare) when the custom domain is ready.
+  XTR_DOCS_HOSTNAME: https://xtrjs.pages.dev
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      HAS_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # the tags: one documentation version per release line
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            docs-site/package-lock.json
+
+      - run: npm ci
+      - run: npm ci --prefix docs-site
+
+      - name: Build every version
+        run: npm run docs:versions
+
+      - name: Cloudflare token missing
+        if: env.HAS_TOKEN != 'true'
+        run: echo "::warning::Secret CLOUDFLARE_API_TOKEN is not set; the site was built but not deployed."
+
+      - name: Deploy to Cloudflare Pages
+        if: env.HAS_TOKEN == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes wrangler@4 pages deploy build/site --project-name xtrjs --branch main --commit-hash "$GITHUB_SHA" --commit-dirty=true

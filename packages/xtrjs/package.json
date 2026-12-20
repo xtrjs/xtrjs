@@ -1,0 +1,100 @@
+{
+  "name": "xtrjs",
+  "version": "0.1.0-beta.0",
+  "description": "Compiles a typed subset of TypeScript (*.xtr.ts) to Rust and exposes it to React Native through JSI",
+  "license": "MIT",
+  "author": "Juan Paternina",
+  "homepage": "https://xtrjs.pages.dev",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/xtrjs/xtrjs.git",
+    "directory": "packages/xtrjs"
+  },
+  "bugs": {
+    "url": "https://github.com/xtrjs/xtrjs/issues"
+  },
+  "funding": {
+    "type": "buymeacoffee",
+    "url": "https://www.buymeacoffee.com/juanpaternina"
+  },
+  "type": "module",
+  "bin": {
+    "xtr": "./src/cli.ts"
+  },
+  "main": "./src/compiler/index.ts",
+  "exports": {
+    ".": "./src/compiler/index.ts",
+    "./babel": "./src/babel.cjs",
+    "./metro": "./src/metro/index.cjs",
+    "./metro/transformer": "./src/metro/transformer.cjs",
+    "./eslint": "./src/eslint/index.cjs",
+    "./eslint/legacy": "./src/eslint/legacy.cjs",
+    "./vitest": "./src/vitest.ts",
+    "./types": "./types/prelude.d.ts",
+    "./types/prelude.d.ts": "./types/prelude.d.ts",
+    "./runtime": {
+      "import": "./types/runtime.ts",
+      "require": "./types/runtime.cjs"
+    },
+    "./store": {
+      "types": "./store/index.d.cts",
+      "default": "./store/index.cjs"
+    },
+    "./store/persist": {
+      "types": "./store/persist.d.cts",
+      "default": "./store/persist.cjs"
+    },
+    "./store/lifecycle": {
+      "react-native": "./store/lifecycle.native.cjs",
+      "default": "./store/lifecycle.cjs"
+    },
+    "./react": {
+      "types": "./react/index.d.cts",
+      "default": "./react/index.cjs"
+    },
+    "./app.plugin.js": "./app.plugin.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "src",
+    "types",
+    "store",
+    "react",
+    "templates",
+    "cpp",
+    "ios",
+    "android/build.gradle",
+    "android/CMakeLists.txt",
+    "android/src",
+    "spm",
+    "Xtr.podspec",
+    "app.plugin.js",
+    "react-native.config.ts",
+    "docs"
+  ],
+  "dependencies": {
+    "typescript": "^6.0.3"
+  },
+  "peerDependencies": {
+    "react-native": ">=0.88.0",
+    "eslint": ">=8.57.0",
+    "react": ">=19"
+  },
+  "peerDependenciesMeta": {
+    "react-native": {
+      "optional": true
+    },
+    "eslint": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    }
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "swiftpmConfig": {
+    "autolinkingPlugin": "./spm/plugin.cjs"
+  }
+}

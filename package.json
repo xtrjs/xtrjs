@@ -1,0 +1,39 @@
+{
+  "name": "xtrjs-monorepo",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/xtrjs"
+  ],
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "test": "node scripts/test.mjs",
+    "compile": "node packages/xtrjs/src/cli.ts compile",
+    "bench": "node benchmarks/bench.ts",
+    "pack:local": "node scripts/pack-local.ts",
+    "charts": "node scripts/charts.ts",
+    "docs:install": "npm --prefix docs-site ci",
+    "docs:dev": "npm --prefix docs-site run dev",
+    "docs:build": "npm --prefix docs-site run build",
+    "docs:versions": "node scripts/build-docs.mjs"
+  },
+  "devDependencies": {
+    "@babel/core": "7.29.20",
+    "@babel/plugin-transform-modules-commonjs": "7.29.17",
+    "@babel/preset-typescript": "7.29.17",
+    "@types/node": "^26.6.12",
+    "@typescript-eslint/parser": "^8.75.0",
+    "babel-plugin-react-compiler": "1.0.0",
+    "eslint": "^10.17.0",
+    "eslint8": "npm:eslint@^8.57.1",
+    "eslint9": "npm:eslint@^9.39.5",
+    "expo-modules-autolinking": "58.1.0",
+    "jest": "30.5.2",
+    "react": "19.3.0",
+    "react-test-renderer": "19.3.0",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}

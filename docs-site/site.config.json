@@ -1,0 +1,9 @@
+{
+  "//": "The only place the site takes its names from. brand is the product name in the prose of every page (also ../docs, whose prose says XTR). package, cli and extension are what the code accepts; they replace the package name, the command name and the *.xtr.ts suffix shown on the pages if they ever change. repoUrl turns links to repository files into links to GitHub.",
+  "brand": "XTR",
+  "brandExpansion": "cross TypeScript Rust",
+  "package": "xtrjs",
+  "cli": "xtr",
+  "extension": ".xtr.ts",
+  "repoUrl": "https://github.com/xtrjs/xtrjs"
+}

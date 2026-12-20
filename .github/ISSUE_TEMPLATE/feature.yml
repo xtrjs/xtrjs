@@ -1,0 +1,19 @@
+name: Feature request
+description: A TypeScript or JavaScript feature the compiler rejects, or something XTR should do.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What you need
+      description: The code you want to write and what it is for. If the compiler rejects it, include the TSN code it reports.
+      render: ts
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why
+      description: The real use case (what the app does), and why the current alternative on the error page does not work for you.
+    validations:
+      required: true

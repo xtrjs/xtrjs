@@ -1,0 +1,10 @@
+/* The symbols libxtr.so exports (android/CMakeLists.txt, --version-script): only what is looked up by name from
+   outside, JNI_OnLoad and the native methods of the Java classes. Everything else is local, so --gc-sections drops the
+   code nobody reaches, most of it from the Rust static library (its own exports, the parts of std it does not use). */
+{
+  global:
+    JNI_OnLoad;
+    Java_*;
+  local:
+    *;
+};

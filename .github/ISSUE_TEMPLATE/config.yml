@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Getting started
+    url: https://github.com/xtrjs/xtrjs/blob/main/docs/getting-started.md
+    about: Requirements, setup, Expo, and what to do when native code does not load.
+  - name: Error codes (TSN…)
+    url: https://github.com/xtrjs/xtrjs/blob/main/docs/errors/README.md
+    about: Every error the compiler reports has a page with what to write instead.
+  - name: Security vulnerability
+    url: https://github.com/xtrjs/xtrjs/security/advisories/new
+    about: Report it privately, not as a public issue.

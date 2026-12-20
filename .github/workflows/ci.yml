@@ -1,0 +1,120 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Tests (macOS, iOS and Android toolchains)
+    # macOS has Xcode (clang++, xcrun lipo), the Android SDK and an NDK, so the whole suite runs here: compiler,
+    # generated Rust against JavaScript, the JSI bridge, Babel and Metro, the iOS build phase and the cargo-ndk build.
+    runs-on: macos-15
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            examples/rn-bench/package-lock.json
+
+      - name: Rust toolchain and targets
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          rustup target add aarch64-apple-ios aarch64-apple-ios-sim aarch64-linux-android wasm32-wasip1
+          rustc --version
+
+      - name: Cache cargo-ndk
+        id: cargo-ndk
+        uses: actions/cache@v6
+        with:
+          path: ~/.cargo/bin/cargo-ndk
+          key: cargo-ndk-${{ runner.os }}-${{ runner.arch }}-4
+
+      - name: Install cargo-ndk
+        if: steps.cargo-ndk.outputs.cache-hit != 'true'
+        run: cargo install cargo-ndk --version '^4' --locked
+
+      # The tests compare native results with the real Hermes engine of each React Native version (tests/hermes.ts).
+      # They read it where `pod install` leaves it; without it, those tests are skipped.
+      - name: Cache Hermes
+        id: hermes
+        uses: actions/cache@v6
+        with:
+          path: ~/Library/Caches/ReactNative
+          key: hermes-ios-260318099.0.5-260318099.0.9
+
+      - name: Download Hermes
+        if: steps.hermes.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/Library/Caches/ReactNative
+          for v in 260318099.0.5 260318099.0.9; do
+            curl -fsSL --retry 3 -o ~/Library/Caches/ReactNative/hermes-ios-$v-release.tar.gz \
+              "https://repo1.maven.org/maven2/com/facebook/hermes/hermes-ios/$v/hermes-ios-$v-hermes-ios-release.tar.gz"
+          done
+
+      - name: Install dependencies
+        run: |
+          npm ci
+          # The tests read the React Native headers, Metro and Babel from the example app. No native build needed.
+          npm ci --prefix examples/rn-bench --ignore-scripts
+
+      - name: Tools found
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          ls "$ANDROID_HOME/ndk" || echo "no NDK: the Android build tests will be skipped"
+          cargo ndk --version
+
+      - name: Test
+        run: npm test
+
+  docs:
+    name: Documentation site
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            docs-site/package-lock.json
+      # The site runs the compiler to show its real diagnostics, so it needs the root dependencies too.
+      - run: npm ci
+      - run: npm run docs:install
+      - run: npm run docs:build
+
+  pack:
+    name: Package tarball
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run pack:local
+      - name: The CLI runs from the packed tarball
+        run: |
+          mkdir -p "$RUNNER_TEMP/app" && cd "$RUNNER_TEMP/app"
+          npm init -y > /dev/null
+          npm install "$GITHUB_WORKSPACE"/dist/xtrjs-*.tgz
+          npx xtr --version

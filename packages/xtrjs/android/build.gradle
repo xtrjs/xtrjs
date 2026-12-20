@@ -1,0 +1,142 @@
+// XTR Android library. React Native autolinking links it (no need to touch
+// settings.gradle, app/build.gradle or MainApplication).
+//
+// - CMake (CMakeLists.txt) builds libxtr.so: the shared JSI installer and the «Xtr» C++ TurboModule, with the
+//   app's Rust libxtr_app.a or with a stub.
+// - The xtrBuild<Variant> task runs before each variant's build: it runs
+//   `xtr build --android` (Node, like React Native's Gradle plugin), which in release compiles the
+//   *.xtr.ts files with cargo-ndk for the reactNativeArchitectures ABIs and in debug needs no Rust.
+// - XTR_BUILD (always | never | auto): Gradle property (android/gradle.properties or -PXTR_BUILD=…) or
+//   environment variable. auto: native except in *Debug* variants.
+apply plugin: "com.android.library"
+
+def xtrExt(String name, fallback) {
+  return rootProject.ext.has(name) ? rootProject.ext.get(name) : fallback
+}
+
+// The same ABIs as React Native (gradle.properties or -PreactNativeArchitectures=…, which
+// `run-android --active-arch-only` passes).
+def xtrArchitectures() {
+  def value = project.findProperty("reactNativeArchitectures")
+  return value ? value.toString().split(",").collect { it.trim() }.findAll { it } : ["armeabi-v7a", "x86", "x86_64", "arm64-v8a"]
+}
+
+def xtrLibRoot = layout.buildDirectory.dir("xtr").get().asFile
+
+// react-native next to xtr in node_modules (or the app's): its folly-flags.cmake for the headers.
+def xtrReactNativeDir = [file("../../react-native"), new File(rootProject.projectDir.parentFile, "node_modules/react-native")].find {
+  new File(it, "ReactAndroid/cmake-utils/folly-flags.cmake").exists()
+}
+
+android {
+  namespace "dev.xtrjs"
+  compileSdk xtrExt("compileSdkVersion", 36)
+  if (xtrExt("ndkVersion", null) != null) {
+    ndkVersion xtrExt("ndkVersion", null)
+  }
+
+  defaultConfig {
+    minSdk xtrExt("minSdkVersion", 24)
+    externalNativeBuild {
+      cmake {
+        arguments "-DANDROID_STL=c++_shared", "-DXTR_LIB_ROOT=${xtrLibRoot.absolutePath}",
+            "-DREACT_NATIVE_DIR=${xtrReactNativeDir?.absolutePath ?: ""}"
+      }
+    }
+    ndk {
+      abiFilters(*xtrArchitectures())
+    }
+  }
+
+  buildTypes {
+    debug {
+      externalNativeBuild { cmake { arguments "-DXTR_VARIANT=debug" } }
+    }
+    release {
+      externalNativeBuild { cmake { arguments "-DXTR_VARIANT=release" } }
+    }
+  }
+
+  externalNativeBuild {
+    cmake {
+      path "CMakeLists.txt"
+    }
+  }
+
+  buildFeatures {
+    prefab true
+    buildConfig false
+  }
+
+// React Native already packages these libraries: the app must not get them twice.
+  packaging {
+    jniLibs {
+      excludes += ["**/libreactnative.so", "**/libjsi.so", "**/libc++_shared.so", "**/libfbjni.so"]
+    }
+  }
+}
+
+dependencies {
+  implementation("com.facebook.react:react-android")
+}
+
+// ---- Compile the *.xtr.ts files before each variant's native build ----
+
+// Node like React Native's Gradle plugin: the app's react { nodeExecutableAndArgs } (default
+// ["node"]), and the app root as react { root } (default, the folder above android/).
+def xtrReactExtension() {
+  return rootProject.allprojects.collect { it.extensions.findByName("react") }.find { it != null }
+}
+
+def xtrNode() {
+  def react = xtrReactExtension()
+  try {
+    def node = react?.nodeExecutableAndArgs?.get()
+    if (node) return node
+  } catch (ignored) {}
+  return ["node"]
+}
+
+def xtrAppRoot() {
+  def react = xtrReactExtension()
+  try {
+    def dir = react?.root?.get()?.asFile
+    if (dir != null) return dir
+  } catch (ignored) {}
+  return rootProject.projectDir.parentFile
+}
+
+def xtrCli = file("../src/cli.js").exists() ? file("../src/cli.js") : file("../src/cli.ts")
+
+androidComponents {
+  onVariants(selector().all()) { variant ->
+    def variantName = variant.name
+    def cap = variantName.capitalize()
+    def outDir = new File(xtrLibRoot, variant.buildType ?: variantName)
+    def task = tasks.register("xtrBuild${cap}", Exec) {
+      group = "xtr"
+      description = "Compiles the app's *.xtr.ts files to native code for the ${variantName} variant (XTR_BUILD=auto: release only)"
+// cargo decides whether there is anything to recompile; the task always runs.
+      outputs.upToDateWhen { false }
+      ignoreExitValue = true
+      doFirst {
+        def xtrBuild = project.findProperty("XTR_BUILD")?.toString() ?: System.getenv("XTR_BUILD")
+        def abis = xtrArchitectures()
+        commandLine(*xtrNode(), xtrCli.absolutePath, "build", "--project", xtrAppRoot().absolutePath,
+            "--android", "--variant", variantName, "--abis", abis.join(","), "--lib-dir", outDir.absolutePath,
+            "--android-api", "${android.defaultConfig.minSdk}", "--format", "gradle")
+        if (xtrBuild != null) environment("XTR_BUILD", xtrBuild)
+        environment("ANDROID_NDK_HOME", android.ndkDirectory.absolutePath)
+      }
+      doLast {
+        if (executionResult.get().exitValue != 0) {
+          throw new GradleException("XTR: the *.xtr.ts files could not be compiled for ${variantName} (see the `error: XTR:` lines above). `npx xtr doctor` checks the setup; XTR_BUILD=never builds without native code.")
+        }
+      }
+    }
+// Before everything else in the variant (including the CMake configuration and the native build).
+    tasks.configureEach { t ->
+      if (t.name == "pre${cap}Build") t.dependsOn(task)
+    }
+  }
+}

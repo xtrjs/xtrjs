@@ -1,0 +1,18 @@
+node_modules/
+target/
+build/
+examples/rn-bench/node_modules/
+examples/rn-bench/ios/Pods/
+examples/rn-bench/ios/build/
+examples/rn-bench/ios/build-device/
+examples/rn-bench/ios/.xcode.env.local
+examples/rn-bench/.xtr/
+dist/
+packages/xtrjs/android/.cxx/
+examples/rn-bench/android/.gradle/
+.DS_Store
+
+# Internal design notes, kept locally
+docs/diseno.md
+docs/diseno-integracion.md
+docs/resultados.md

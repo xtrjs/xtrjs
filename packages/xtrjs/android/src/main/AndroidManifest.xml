@@ -1,0 +1,9 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <application>
+    <!-- Gives the folder of persisted stores (files/xtr-store) to XTR at start: see java/dev/xtrjs/XtrFiles.java. -->
+    <provider
+        android:name="dev.xtrjs.XtrFilesProvider"
+        android:authorities="${applicationId}.xtrjs-files"
+        android:exported="false" />
+  </application>
+</manifest>

@@ -1,0 +1,52 @@
+name: Bug report
+description: Something does not compile, builds wrong, or gives a different result natively than in JavaScript.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A result that differs between Debug (JavaScript) and Release (native) is always a bug: please report it even if it looks small.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens
+      description: What you did, what you expected and what happened instead. Include the full error message if there is one.
+    validations:
+      required: true
+  - type: textarea
+    id: code
+    attributes:
+      label: Smallest code that shows it
+      description: A `*.xtr.ts` file as small as possible, and the call from JavaScript.
+      render: ts
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where
+      multiple: true
+      options:
+        - Compiler / Babel / Metro (red screen or build error)
+        - iOS Release build
+        - Android Release build
+        - Debug build or Jest (JavaScript)
+        - Expo
+        - ESLint plugin
+        - xtr init / xtr doctor
+    validations:
+      required: true
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Output of `npx xtr doctor`
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      placeholder: "xtrjs 0.1.0-beta.0, React Native 0.89.0, Xcode 26.2 / NDK 30, device or simulator"
+    validations:
+      required: true

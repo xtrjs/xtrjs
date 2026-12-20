@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="722" viewBox="0 0 880 722" role="img" aria-labelledby="phones-title phones-desc">
+<title id="phones-title">Native against Hermes on two phones</title>
+<desc id="phones-desc">Bar chart, log scale, of how many times faster native code is than Hermes on a physical iPhone 16 and a physical moto g8 plus. The work itself is faster natively: ema and rsi over 1 M values, a number loop, Map.groupBy and a record update with spread, by about 23 to 94 times; JSON.stringify a little; typed JSON.parse is slower natively. Crossing is slower natively: an almost empty call, ema over 16 elements on the moto g8 plus, and number, record and string arrays copied in. Source: docs/measurements/devices-2026-12-13.md.</desc>
+<style>
+.bg{fill:#ffffff;stroke:rgba(11,11,11,0.10)}
+.t1{fill:#191919}.t2{fill:#666666}
+.grid{stroke:#e7e7e7}.axis{stroke:#c2c2c2}
+.s0{fill:#257de0}.s1{fill:#f47230}
+.js{fill:#9a9a9a}.nat{fill:#6a4ce2}
+text{font-family:system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif}
+.code{font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:0.94em}
+@media (prefers-color-scheme:dark){
+.bg{fill:#191919;stroke:rgba(255,255,255,0.10)}
+.t1{fill:#efefef}.t2{fill:#9c9c9c}
+.grid{stroke:#303030}.axis{stroke:#474747}
+.s0{fill:#338ced}.s1{fill:#e76624}
+.js{fill:#6e6e6e}.nat{fill:#9887ef}
+}</style>
+<rect class="bg" x="0.5" y="0.5" width="879" height="721" rx="10"/>
+<text x="28" y="44" class="t1" font-size="17" font-weight="600">Native against Hermes on two phones</text>
+<text x="28" y="66" class="t2" font-size="13">The same function, native (including the crossing) and in Hermes. Bars to the right: native is faster.</text>
+<line x1="361.2" y1="130" x2="361.2" y2="656" class="grid" stroke-width="1"/>
+<line x1="582.1" y1="130" x2="582.1" y2="656" class="grid" stroke-width="1"/>
+<line x1="692.6" y1="130" x2="692.6" y2="656" class="grid" stroke-width="1"/>
+<line x1="471.7" y1="130" x2="471.7" y2="656" class="axis" stroke-width="1"/>
+<path d="M471.7,162H622.3A4,4 0 0 1 626.3,166V169A4,4 0 0 1 622.3,173H471.7Z" class="s0"/>
+<path d="M471.7,176H629.6A4,4 0 0 1 633.6,180V183A4,4 0 0 1 629.6,187H471.7Z" class="s1"/>
+<path d="M471.7,201H636.8A4,4 0 0 1 640.8,205V208A4,4 0 0 1 636.8,212H471.7Z" class="s0"/>
+<path d="M471.7,215H619.2A4,4 0 0 1 623.2,219V222A4,4 0 0 1 619.2,226H471.7Z" class="s1"/>
+<path d="M471.7,240H645.8A4,4 0 0 1 649.8,244V247A4,4 0 0 1 645.8,251H471.7Z" class="s0"/>
+<path d="M471.7,254H685.3A4,4 0 0 1 689.3,258V261A4,4 0 0 1 685.3,265H471.7Z" class="s1"/>
+<path d="M471.7,279H652.2A4,4 0 0 1 656.2,283V286A4,4 0 0 1 652.2,290H471.7Z" class="s0"/>
+<path d="M471.7,293H625.4A4,4 0 0 1 629.4,297V300A4,4 0 0 1 625.4,304H471.7Z" class="s1"/>
+<path d="M471.7,318H643.7A4,4 0 0 1 647.7,322V325A4,4 0 0 1 643.7,329H471.7Z" class="s0"/>
+<path d="M471.7,332H679A4,4 0 0 1 683,336V339A4,4 0 0 1 679,343H471.7Z" class="s1"/>
+<path d="M471.7,357H487.1A4,4 0 0 1 491.1,361V364A4,4 0 0 1 487.1,368H471.7Z" class="s0"/>
+<path d="M471.7,371H491.6A4,4 0 0 1 495.6,375V378A4,4 0 0 1 491.6,382H471.7Z" class="s1"/>
+<path d="M471.7,396H470.5A1.216194197043194,1.216194197043194 0 0 0 469.2,397.2V405.8A1.216194197043194,1.216194197043194 0 0 0 470.5,407H471.7Z" class="s0"/>
+<path d="M471.7,410H460.8A4,4 0 0 0 456.8,414V417A4,4 0 0 0 460.8,421H471.7Z" class="s1"/>
+<path d="M471.7,461H381.6A4,4 0 0 0 377.6,465V468A4,4 0 0 0 381.6,472H471.7Z" class="s0"/>
+<path d="M471.7,475H362.1A4,4 0 0 0 358.1,479V482A4,4 0 0 0 362.1,486H471.7Z" class="s1"/>
+<path d="M471.7,500H474.4A2.7524215713985427,2.7524215713985427 0 0 1 477.2,502.8V508.2A2.7524215713985427,2.7524215713985427 0 0 1 474.4,511H471.7Z" class="s0"/>
+<path d="M471.7,514H465.8A4,4 0 0 0 461.8,518V521A4,4 0 0 0 465.8,525H471.7Z" class="s1"/>
+<path d="M471.7,539H406A4,4 0 0 0 402,543V546A4,4 0 0 0 406,550H471.7Z" class="s0"/>
+<path d="M471.7,553H394.8A4,4 0 0 0 390.8,557V560A4,4 0 0 0 394.8,564H471.7Z" class="s1"/>
+<path d="M471.7,578H362.6A4,4 0 0 0 358.6,582V585A4,4 0 0 0 362.6,589H471.7Z" class="s0"/>
+<path d="M471.7,592H352.3A4,4 0 0 0 348.3,596V599A4,4 0 0 0 352.3,603H471.7Z" class="s1"/>
+<path d="M471.7,617H368A4,4 0 0 0 364,621V624A4,4 0 0 0 368,628H471.7Z" class="s0"/>
+<path d="M471.7,631H352.2A4,4 0 0 0 348.2,635V638A4,4 0 0 0 352.2,642H471.7Z" class="s1"/>
+<rect x="28" y="85" width="10" height="10" rx="2" class="s0"/>
+<text x="44" y="94" class="t1" font-size="13">physical iPhone 16</text>
+<rect x="199.04000000000002" y="85" width="10" height="10" rx="2" class="s1"/>
+<text x="215" y="94" class="t1" font-size="13">physical moto g8 plus</text>
+<text x="463.7" y="122" class="t2" font-size="12" text-anchor="end">← native slower</text>
+<text x="479.7" y="122" class="t2" font-size="12">native faster →</text>
+<text x="746" y="122" class="t2" font-size="12">native / Hermes</text>
+<text x="28" y="154" class="t1" font-size="13" font-weight="600">The work itself</text>
+<text x="28" y="179" class="t1" font-size="13"><tspan class="code">ema</tspan> over 1 M values (ms)</text>
+<rect x="732" y="164" width="7" height="7" rx="1.5" class="s0"/>
+<text x="746" y="171.5" class="t2" font-size="12">1.69 / 42.5</text>
+<rect x="732" y="178" width="7" height="7" rx="1.5" class="s1"/>
+<text x="746" y="185.5" class="t2" font-size="12">9.44 / 276</text>
+<text x="28" y="218" class="t1" font-size="13"><tspan class="code">rsi</tspan> over 1 M values (ms)</text>
+<rect x="732" y="203" width="7" height="7" rx="1.5" class="s0"/>
+<text x="746" y="210.5" class="t2" font-size="12">4.59 / 156</text>
+<rect x="732" y="217" width="7" height="7" rx="1.5" class="s1"/>
+<text x="746" y="224.5" class="t2" font-size="12">40.1 / 944</text>
+<text x="28" y="257" class="t1" font-size="13">number loop, <tspan class="code">Float64Array</tspan> (ns/element)</text>
+<rect x="732" y="242" width="7" height="7" rx="1.5" class="s0"/>
+<text x="746" y="249.5" class="t2" font-size="12">0.6 / 24.6</text>
+<rect x="732" y="256" width="7" height="7" rx="1.5" class="s1"/>
+<text x="746" y="263.5" class="t2" font-size="12">2.0 / 187</text>
+<text x="28" y="296" class="t1" font-size="13"><tspan class="code">Map.groupBy</tspan>, 16 groups (ns/element)</text>
+<rect x="732" y="281" width="7" height="7" rx="1.5" class="s0"/>
+<text x="746" y="288.5" class="t2" font-size="12">2.9 / 136</text>
+<rect x="732" y="295" width="7" height="7" rx="1.5" class="s1"/>
+<text x="746" y="302.5" class="t2" font-size="12">42.6 / 1,142</text>
+<text x="28" y="335" class="t1" font-size="13">record update with spread (ns/element)</text>
+<rect x="732" y="320" width="7" height="7" rx="1.5" class="s0"/>
+<text x="746" y="327.5" class="t2" font-size="12">5.6 / 220</text>
+<rect x="732" y="334" width="7" height="7" rx="1.5" class="s1"/>
+<text x="746" y="341.5" class="t2" font-size="12">17.3 / 1,417</text>
+<text x="28" y="374" class="t1" font-size="13"><tspan class="code">JSON.stringify</tspan>, 66,066 units (µs)</text>
+<rect x="732" y="359" width="7" height="7" rx="1.5" class="s0"/>
+<text x="746" y="366.5" class="t2" font-size="12">136 / 204</text>
+<rect x="732" y="373" width="7" height="7" rx="1.5" class="s1"/>
+<text x="746" y="380.5" class="t2" font-size="12">767 / 1,264</text>
+<text x="28" y="413" class="t1" font-size="13">typed <tspan class="code">JSON.parse</tspan>, 66,066 units (µs)</text>
+<rect x="732" y="398" width="7" height="7" rx="1.5" class="s0"/>
+<text x="746" y="405.5" class="t2" font-size="12">182 / 173</text>
+<rect x="732" y="412" width="7" height="7" rx="1.5" class="s1"/>
+<text x="746" y="419.5" class="t2" font-size="12">1,527 / 1,119</text>
+<text x="28" y="453" class="t1" font-size="13" font-weight="600">Crossing the boundary</text>
+<text x="28" y="478" class="t1" font-size="13">a call that does almost nothing (µs)</text>
+<rect x="732" y="463" width="7" height="7" rx="1.5" class="s0"/>
+<text x="746" y="470.5" class="t2" font-size="12">0.121 / 0.017</text>
+<rect x="732" y="477" width="7" height="7" rx="1.5" class="s1"/>
+<text x="746" y="484.5" class="t2" font-size="12">0.833 / 0.078</text>
+<text x="28" y="517" class="t1" font-size="13"><tspan class="code">ema</tspan> over 16 elements (µs/call)</text>
+<rect x="732" y="502" width="7" height="7" rx="1.5" class="s0"/>
+<text x="746" y="509.5" class="t2" font-size="12">0.74 / 0.83</text>
+<rect x="732" y="516" width="7" height="7" rx="1.5" class="s1"/>
+<text x="746" y="523.5" class="t2" font-size="12">6.31 / 5.14</text>
+<text x="28" y="556" class="t1" font-size="13"><tspan class="code">f64[]</tspan> in (ns/element)</text>
+<rect x="732" y="541" width="7" height="7" rx="1.5" class="s0"/>
+<text x="746" y="548.5" class="t2" font-size="12">32.9 / 7.7</text>
+<rect x="732" y="555" width="7" height="7" rx="1.5" class="s1"/>
+<text x="746" y="562.5" class="t2" font-size="12">237 / 43.9</text>
+<text x="28" y="595" class="t1" font-size="13">records <tspan class="code">{x, y}[]</tspan> in (ns/element)</text>
+<rect x="732" y="580" width="7" height="7" rx="1.5" class="s0"/>
+<text x="746" y="587.5" class="t2" font-size="12">110 / 10.4</text>
+<rect x="732" y="594" width="7" height="7" rx="1.5" class="s1"/>
+<text x="746" y="601.5" class="t2" font-size="12">923 / 70.5</text>
+<text x="28" y="634" class="t1" font-size="13"><tspan class="code">string[]</tspan> in (ns/element)</text>
+<rect x="732" y="619" width="7" height="7" rx="1.5" class="s0"/>
+<text x="746" y="626.5" class="t2" font-size="12">85 / 9.0</text>
+<rect x="732" y="633" width="7" height="7" rx="1.5" class="s1"/>
+<text x="746" y="640.5" class="t2" font-size="12">787 / 59.9</text>
+<text x="361.2" y="672" class="t2" font-size="12" text-anchor="middle">10× slower</text>
+<text x="471.7" y="672" class="t2" font-size="12" text-anchor="middle">even</text>
+<text x="582.1" y="672" class="t2" font-size="12" text-anchor="middle">10× faster</text>
+<text x="692.6" y="672" class="t2" font-size="12" text-anchor="middle">100× faster</text>
+<text x="28" y="700" class="t2" font-size="11">Source: docs/measurements/devices-2026-12-13.md</text>
+</svg>

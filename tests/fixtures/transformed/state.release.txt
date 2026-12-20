@@ -1,0 +1,268 @@
+// State across calls (docs/language.md#exported-classes-state-across-calls): an exported class keeps its state on the native side. A toy street graph,
+// with its indexes built once, and methods that work on them.
+
+type Step = { node: i32; cost: f64 };
+
+export class NoPath extends Error {
+  from: i32;
+  upTo: i32;
+  constructor(from: i32, upTo: i32) {
+    super(`no route from ${from} to ${upTo}`);
+    this.name = 'NoPath';
+    this.from = from;
+    this.upTo = upTo;
+  }
+}
+
+       class Graph {
+  #xs: f64[];
+  #ys: f64[];
+  #ady: Map<i32, i32[]>;
+  #name: string;
+  #calls: i32 = 0;
+  static readonly VERSION = 2;
+  static readonly LABEL = 'graph';
+
+  constructor(xs: Float64Array, ys: Float64Array, edges: Int32Array, name: string) {
+    if (xs.length !== ys.length) throw new RangeError(`xs and ys differ: ${xs.length} vs ${ys.length}`);
+    this.#xs = Array.from(xs);
+    this.#ys = Array.from(ys);
+    this.#ady = new Map<i32, i32[]>();
+    this.#name = name;
+    for (let i: i32 = 0; i < xs.length; i++) this.#ady.set(i, []);
+    for (let k: i32 = 0; ((k + 1) | 0) < edges.length; k = (k + 2) | 0) this.#unite(edges[k], edges[(k + 1) | 0]);
+  }
+
+  #unite(a: i32, b: i32): void {
+    if (!this.#ady.has(a) || !this.#ady.has(b)) throw new RangeError(`no node ${this.#ady.has(a) ? b : a}`);
+    this.#ady.get(a)!.push(b);
+    this.#ady.get(b)!.push(a);
+  }
+
+  get size(): i32 {
+    return this.#xs.length;
+  }
+
+  get name(): string {
+    return this.#name;
+  }
+
+  set name(v: string) {
+    this.#name = v.trim();
+  }
+
+  append(a: i32, b: i32): void {
+    this.#unite(a, b);
+  }
+
+  neighbors(n: i32): i32[] {
+    this.#calls++;
+    const out: i32[] = [];
+    if (this.#ady.has(n)) for (const v of this.#ady.get(n)!) out.push(v);
+    return out;
+  }
+
+  calls(): i32 {
+    return this.#calls;
+  }
+
+  /** Shortest path in number of edges (BFS), or NoPath. */
+  path(a: i32, b: i32): Int32Array {
+    this.#calls++;
+    const n: i32 = this.#xs.length;
+    const previous = new Int32Array(n).fill(-1);
+    const queue: i32[] = [a];
+    previous[a] = a;
+    let i: i32 = 0;
+    while (i < queue.length) {
+      const x: i32 = queue[i];
+      i++;
+      if (x === b) break;
+      for (const y of this.#ady.get(x)!) {
+        if (previous[y] === -1) {
+          previous[y] = x;
+          queue.push(y);
+        }
+      }
+    }
+    if (previous[b] === -1) throw new NoPath(a, b);
+    const reversed: i32[] = [b];
+    let c: i32 = b;
+    while (c !== a) {
+      const pc = previous[c];
+      if (pc === undefined) throw new NoPath(a, b);
+      c = pc;
+      reversed.push(c);
+    }
+    const out = new Int32Array(reversed.length);
+    for (let k: i32 = 0; k < reversed.length; k++) out[k] = reversed[(reversed.length - 1 - k) | 0];
+    return out;
+  }
+
+  distance(path: Int32Array): f64 {
+    let d: f64 = 0;
+    for (let k: i32 = 1; k < path.length; k++) {
+      const p: i32 = path[(k - 1) | 0];
+      const q: i32 = path[k];
+      d += Math.hypot(this.#xs[q] - this.#xs[p], this.#ys[q] - this.#ys[p]);
+    }
+    return d;
+  }
+
+  /** Writes into the caller's array (in place, no copy). */
+  coordinates(n: i32, out: Float64Array): void {
+    out[0] = this.#xs[n];
+    out[1] = this.#ys[n];
+  }
+
+  /** Changes the caller's array (written back). */
+  annotate(steps: Step[]): void {
+    for (let k: i32 = 0; k < steps.length; k++) steps[k].cost = this.#xs[steps[k].node] + this.#ys[steps[k].node];
+    steps.push({ node: -1, cost: f64(this.#calls) });
+  }
+
+  /** Another instance, by reference: the same one, no copy. */
+  unite(other: Graph, a: i32, b: i32): i32 {
+    other.append(a, b);
+    return (this.#xs.length + other.size) | 0;
+  }
+
+  same(other: Graph): boolean {
+    return other === this;
+  }
+
+  optional(a: f64, b?: f64, c: f64 = 1.5): f64 {
+    return a + (b ?? 10) * c;
+  }
+}
+
+/** An instance as a parameter of an exported function. */
+       function degree(g: Graph, n: i32): i32 {
+  return g.neighbors(n).length;
+}
+
+       class Counter {
+  #n: f64 = 0;
+  sum(x: f64): f64 {
+    this.#n += x;
+    return this.#n;
+  }
+}
+
+/** The same sum without state: the baseline for measuring the cost of a method. */
+       function flatSum(n: f64, x: f64): f64 {
+  return n + x;
+}
+
+/** Takes up native memory (to see that it is freed when the GC collects it). */
+       class Block {
+  #data: f64[];
+  constructor(n: i32) {
+    this.#data = new Array<f64>(n).fill(1);
+  }
+  get total(): f64 {
+    return this.#data.reduce((s, x) => s + x, 0);
+  }
+}
+;const __xtrDepsN: boolean = true;
+;const __xtrG: any = __xtrInstall(); const __xtrH: string = "e4be9ccdabc75f50";
+export { __xtrH };
+function __xtrInstall(): any {
+  const g: any = globalThis;
+  if (g.__xtr == null && g.__xtrInstallTried !== true) {
+    g.__xtrInstallTried = true;
+    try {
+      const m: any = typeof g.__turboModuleProxy === 'function' ? g.__turboModuleProxy('Xtr') : g.nativeModuleProxy != null ? g.nativeModuleProxy.Xtr : null;
+      if (m != null && typeof m.install === 'function') m.install();
+    } catch (e) {
+      console.warn("[xtr] " + "app/state.xtr.ts" + ": the native code could not be installed (" + String(e) + "); using JavaScript.");
+    }
+  }
+  return g.__xtr;
+}
+function __xtrPick(n: string, js: any): any {
+  const f = __xtrG == null ? undefined : __xtrG[n];
+  if (typeof f !== 'function') return js;
+  if (__xtrG.__hashes == null || __xtrG.__hashes[n] !== __xtrH) {
+    console.warn("[xtr] " + "app/state.xtr.ts" + ": the native \"" + n + "\" was built from another version of the file; using JavaScript. Rebuild the app (Xcode or Gradle).");
+    return js;
+  }
+  return f;
+}
+const __xtrNative: boolean = ["Graph__constructor","Graph__get__size","Graph__get__name","Graph__set__name","Graph__append","Graph__neighbors","Graph__calls","Graph__path","Graph__distance","Graph__coordinates","Graph__annotate","Graph__unite","Graph__same","Graph__optional","Counter__constructor","Counter__sum","Block__constructor","Block__get__total","degree","flatSum"].every(function (n: string): boolean { return __xtrPick(n, null) != null; });
+const __xtr_degree = __xtrNative ? __xtrG["degree"] : degree; export { __xtr_degree as degree };
+const __xtr_flatSum = __xtrNative ? __xtrG["flatSum"] : flatSum; export { __xtr_flatSum as flatSum };
+function __xtrMembers(p: any, ms: any[]): void {
+  for (let i = 0; i < ms.length; i++) {
+    const typ: string = ms[i][0], key: string = ms[i][1], f: any = ms[i][2];
+    Object.defineProperty(f, 'name', { value: typ === 'm' ? key : typ + ' ' + key, configurable: true });
+    Object.defineProperty(f, 'length', { value: ms[i][3], configurable: true });
+    if (typ === 'm') {
+      Object.defineProperty(p, key, { value: f, writable: true, enumerable: false, configurable: true });
+    } else {
+      const d: any = Object.getOwnPropertyDescriptor(p, key) || { enumerable: false, configurable: true };
+      d[typ] = f;
+      Object.defineProperty(p, key, d);
+    }
+  }
+}
+const __xtr_Graph: any = !__xtrNative ? Graph : (function (): any {
+  const __c: any = __xtrG["Graph__constructor"];
+  class Graph {
+    constructor(xs: any, ys: any, edges: any, name: any) { __c(this, xs, ys, edges, name); }
+    static readonly VERSION = 2;
+    static readonly LABEL = 'graph';
+  }
+  __xtrMembers(Graph.prototype, [["get", "size", __xtrG["Graph__get__size"], 0], ["get", "name", __xtrG["Graph__get__name"], 0], ["set", "name", __xtrG["Graph__set__name"], 1], ["m", "append", __xtrG["Graph__append"], 2], ["m", "neighbors", __xtrG["Graph__neighbors"], 1], ["m", "calls", __xtrG["Graph__calls"], 0], ["m", "path", __xtrG["Graph__path"], 2], ["m", "distance", __xtrG["Graph__distance"], 1], ["m", "coordinates", __xtrG["Graph__coordinates"], 2], ["m", "annotate", __xtrG["Graph__annotate"], 1], ["m", "unite", __xtrG["Graph__unite"], 3], ["m", "same", __xtrG["Graph__same"], 1], ["m", "optional", __xtrG["Graph__optional"], 2]]);
+  return Graph;
+})(); export { __xtr_Graph as Graph };
+const __xtr_Counter: any = !__xtrNative ? Counter : (function (): any {
+  const __c: any = __xtrG["Counter__constructor"];
+  class Counter {
+    constructor() { __c(this); }
+  }
+  __xtrMembers(Counter.prototype, [["m", "sum", __xtrG["Counter__sum"], 1]]);
+  return Counter;
+})(); export { __xtr_Counter as Counter };
+const __xtr_Block: any = !__xtrNative ? Block : (function (): any {
+  const __c: any = __xtrG["Block__constructor"];
+  class Block {
+    constructor(n: any) { __c(this, n); }
+  }
+  __xtrMembers(Block.prototype, [["get", "total", __xtrG["Block__get__total"], 0]]);
+  return Block;
+})(); export { __xtr_Block as Block };
+const __xtrN: boolean = __xtrNative && __xtrDepsN; export { __xtrN };
+function __xtrRegisterStack(): void {
+  const g: any = globalThis;
+  if (g.__xtrStack != null) return;
+  g.__xtrStack = function (e: any, frames: string, ref: any): void {
+    const r: string = String(ref.stack);
+    const i: number = r.indexOf('\n');
+    let header: string;
+    try { header = String(e); } catch (x) { header = String(e.name) + ": " + String(e.message); }
+    const stack: string = header + '\n' + frames + (i < 0 ? '' : r.slice(i));
+    try { Object.defineProperty(e, 'stack', { value: stack, writable: true, enumerable: false, configurable: true }); } catch (x) {}
+  };
+}
+__xtrRegisterStack();
+function __xtrRegisterErrors(cs: any): void {
+  const g: any = globalThis;
+  const r: any = g.__xtrErrorClasses != null ? g.__xtrErrorClasses : (g.__xtrErrorClasses = {});
+  for (const k in cs) r[k] = cs[k];
+  if (g.__xtrMakeError != null) return;
+  g.__xtrMakeError = function (p: string): any {
+    const d: any = JSON.parse(p);
+    const C: any = r[d.c];
+    if (typeof C !== 'function') return new Error('[xtr] unknown error class ' + d.c);
+    const a: any[] = d.a.map(function (x: any): any {
+      if (x[0] === 'u') return undefined;
+      if (x[0] === 'n') return null;
+      if (x[0] === 'f') { const v = new DataView(new ArrayBuffer(8)); v.setUint32(0, parseInt(x[1].slice(0, 8), 16)); v.setUint32(4, parseInt(x[1].slice(8), 16)); return v.getFloat64(0); }
+      return x[1];
+    });
+    return new C(...a);
+  };
+}
+__xtrRegisterErrors({ "NoPath": NoPath });
+/*xtr:transformed*/;function f64(x: number): number { return x; } function i32(x: number): number { return Number.isNaN(x) ? 0 : Math.max(-2147483648, Math.min(2147483647, Math.trunc(x))) + 0; }

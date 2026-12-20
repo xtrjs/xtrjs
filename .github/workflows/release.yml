@@ -1,0 +1,74 @@
+name: Release
+
+# Pushing a tag vX.Y.Z or vX.Y.Z-beta.N publishes a GitHub release with the package tarball.
+# See docs/releasing.md.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+  id-token: write # npm provenance, only used when npm publishing is turned on
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          registry-url: https://registry.npmjs.org
+
+      - name: Version from the tag
+        id: v
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          p=$(node -p "require('./packages/xtrjs/package.json').version")
+          if [ "$v" != "$p" ]; then
+            echo "::error::the tag says $v but packages/xtrjs/package.json says $p"
+            exit 1
+          fi
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          case "$v" in *-*) echo "prerelease=true" >> "$GITHUB_OUTPUT" ;; *) echo "prerelease=false" >> "$GITHUB_OUTPUT" ;; esac
+
+      - name: Release notes from CHANGELOG.md
+        run: |
+          v="${{ steps.v.outputs.version }}"
+          awk -v v="$v" '
+            $0 ~ "^## \\[" v "\\]" { on = 1; next }
+            on && /^## / { exit }
+            on { print }
+          ' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          if ! grep -q '[^[:space:]]' "$RUNNER_TEMP/notes.md"; then
+            echo "::error::CHANGELOG.md has no section '## [$v]'"
+            exit 1
+          fi
+
+      - run: npm ci
+
+      - name: Pack
+        run: XTR_PACK_VERSION="${{ steps.v.outputs.version }}" npm run pack:local
+
+      - name: GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v="${{ steps.v.outputs.version }}"
+          flags=()
+          if [ "${{ steps.v.outputs.prerelease }}" = "true" ]; then flags+=(--prerelease); fi
+          gh release create "$GITHUB_REF_NAME" "dist/xtrjs-$v.tgz" \
+            --title "$GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/notes.md" --verify-tag "${flags[@]}"
+
+      # Off until the repository variable NPM_PUBLISH is set to "true" and npm trusted publishing is configured
+      # for this repository and workflow on npmjs.com (no token stored in GitHub).
+      - name: Publish to npm
+        if: vars.NPM_PUBLISH == 'true'
+        run: |
+          v="${{ steps.v.outputs.version }}"
+          tag=latest
+          if [ "${{ steps.v.outputs.prerelease }}" = "true" ]; then tag=beta; fi
+          npm publish "dist/xtrjs-$v.tgz" --tag "$tag" --access public --provenance
