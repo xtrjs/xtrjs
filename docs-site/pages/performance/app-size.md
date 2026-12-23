@@ -25,7 +25,7 @@ Larger examples:
 | other measurements | size |
 |---|---|
 | iOS, the stripped binary of `examples/rn-bench`: 35 files, about 6,000 lines, 581 exports | **3,865,056 bytes** (3.9 MB) |
-| Android, a `libxtr.so`-like library of one test file, stripped, before the export list above | 1,584,576 bytes |
+| Android, a `libxtr.so`-like library of one test file, stripped, before the export list described below | 1,584,576 bytes |
 
 Source: the [crash-reporting measurements](../../../docs/crash-reporting.md#measurements) (host: an Apple M1 Pro, Rust 1.100.1, Xcode 27.2, NDK 30).
 

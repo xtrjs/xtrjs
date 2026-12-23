@@ -7,17 +7,20 @@ welcome: open an issue before starting on a larger item.
 
 ## Language
 
-- [ ] **Forms still rejected** (each code's page says what is missing): named function expressions and methods as values
-  ([TSN007](errors/TSN007.md)), some generic forms ([TSN083](errors/TSN083.md)), exported classes with `extends`,
-  `abstract`, static or generic methods ([TSN091](errors/TSN091.md)), some import forms ([TSN101](errors/TSN101.md)),
-  top-level constants computed with calls or `**` ([TSN102](errors/TSN102.md)), some uses of local functions and
-  function values ([TSN118](errors/TSN118.md)), records that contain themselves ([TSN045](errors/TSN045.md)), exports
-  that change a parameter holding a typed array ([TSN096](errors/TSN096.md)) or a union, tuple or literal type
-  ([TSN124](errors/TSN124.md)), returning instances of exported classes ([TSN063](errors/TSN063.md)), and rest or
-  nested destructuring patterns.
+- [ ] **Forms still rejected** (each code's page says what is missing):
+  - named function expressions and methods as values ([TSN007](errors/TSN007.md));
+  - some generic forms ([TSN083](errors/TSN083.md));
+  - exported classes with `extends`, `abstract`, static or generic methods ([TSN091](errors/TSN091.md));
+  - some import forms ([TSN101](errors/TSN101.md));
+  - top-level constants computed with calls or `**` ([TSN102](errors/TSN102.md));
+  - some uses of local functions and function values ([TSN118](errors/TSN118.md));
+  - records that contain themselves ([TSN045](errors/TSN045.md));
+  - exports that change a parameter holding a typed array ([TSN096](errors/TSN096.md)), or a union, tuple or literal
+    type ([TSN124](errors/TSN124.md));
+  - returning instances of exported classes ([TSN063](errors/TSN063.md));
+  - rest or nested destructuring patterns.
 - [ ] **Stores, next stage**: tables whose rows are not flat records ([TSN153](errors/TSN153.md)). What stores do today
   is in [Stores](store.md).
-- [ ] **`export default` with `xtr compile`.** Babel/Metro rejects it (TSN044); `xtr compile` accepts it.
 - [ ] **`DataView`** and a possible **`i64`** type (only the `BigInt.asIntN(64, …)` forms and `BigInt64Array`).
 - [ ] **RegExp.** Exact only by porting Hermes's own engine to Rust (or calling it), so that matches, captures, flags and
   errors are Hermes's. Until real code needs it, string methods cover most parsing ([TSN008](errors/TSN008.md)).

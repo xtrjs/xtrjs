@@ -5,6 +5,14 @@ and versions follow [Semantic Versioning](https://semver.org/) as described in [
 
 ## [Unreleased]
 
+### Fixed
+
+- `xtr compile` reports `export default` ([TSN044](docs/errors/TSN044.md)); before, only Babel/Metro and ESLint did.
+- Calling a record field named `push` is no longer reported as `push` on a typed array
+  ([TSN029](docs/errors/TSN029.md)).
+- More accurate messages for [TSN006](docs/errors/TSN006.md), [TSN010](docs/errors/TSN010.md) and
+  [TSN048](docs/errors/TSN048.md).
+
 ### Added
 
 - Stores: `export class X extends Store` (from `xtrjs/store`) in a `*.xtr.ts` file notifies its subscribers once per

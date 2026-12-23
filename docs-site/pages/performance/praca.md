@@ -10,7 +10,7 @@ Then it was ported to XTR in an experimental branch: four `*.xtr.ts` files in a 
 
 ## On screen
 
-![88-second video. Heavy logic is slow in React Native and the usual fix is writing a native module in Swift and Kotlin; with XTR you keep writing TypeScript in *.xtr.ts files, which run as JavaScript in Debug and as native Rust in Release. 100 runs of one trip search in Praça take 3.04 s in JavaScript and 0.29 s with XTR. Sorting and filtering 100,000 items is 14 to 30 times faster (Hermes on a Mac), and async exports run off the JavaScript thread. Then the four steps to add it to an app.](../../../docs/video/xtr-intro.gif)
+![88-second video. Heavy logic is slow in React Native and the usual fix is writing a native module in Swift and Kotlin; with XTR you keep writing TypeScript in *.xtr.ts files, which run as JavaScript in Debug and as native Rust in Release. 100 runs of one trip search in Praça take 3.04 s in JavaScript and 0.29 s with XTR. Sorting and filtering 100,000 items is 14 to 30 times faster (Hermes on a Mac), and async exports run off the JavaScript thread. Then how to add it to an app.](../../../docs/video/xtr-intro.gif)
 
 [MP4](../../../docs/video/xtr-intro.mp4). Measured on 2026-12-14 on the iOS simulator, Release build, one launch per engine and take, the median of 3 takes. The search goes from Praça do Município (the Pelourinho) to the Hospital and returns the same buses on both sides. JavaScript is Praça's own TypeScript in Hermes, not the hand-written Rust core.
 

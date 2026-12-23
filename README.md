@@ -10,7 +10,7 @@ XTR lets you write the slow parts of a React Native app in TypeScript and run th
 
 **Documentation: [xtrjs.github.io/xtrjs](https://xtrjs.github.io/xtrjs/)**
 
-[![88-second video. Heavy logic is slow in React Native and the usual fix is writing a native module in Swift and Kotlin; with XTR you keep writing TypeScript in *.xtr.ts files, which run as JavaScript in Debug and as native Rust in Release. 100 runs of one trip search in Praça take 3.04 s in JavaScript and 0.29 s with XTR. Sorting and filtering 100,000 items is 14 to 30 times faster (Hermes on a Mac), and async exports run off the JavaScript thread. Then the four steps to add it to an app.](docs/video/xtr-intro.gif)](docs/video/xtr-intro.mp4)
+[![88-second video. Heavy logic is slow in React Native and the usual fix is writing a native module in Swift and Kotlin; with XTR you keep writing TypeScript in *.xtr.ts files, which run as JavaScript in Debug and as native Rust in Release. 100 runs of one trip search in Praça take 3.04 s in JavaScript and 0.29 s with XTR. Sorting and filtering 100,000 items is 14 to 30 times faster (Hermes on a Mac), and async exports run off the JavaScript thread. Then how to add it to an app.](docs/video/xtr-intro.gif)](docs/video/xtr-intro.mp4)
 
 ```ts
 // src/add.xtr.ts

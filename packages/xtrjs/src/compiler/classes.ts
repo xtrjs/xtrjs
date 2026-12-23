@@ -128,7 +128,7 @@ export function prepareClasses(sf: ts.SourceFile, diags: Diagnostic[], seen: Map
       if (PRELUDE_RUST.has(name)) fail(s.name, 'TSN006', `"${name}" cannot be a class name: it is a Rust type that the generated code uses`);
       if (classes.has(name) || types.has(name)) fail(s.name, 'TSN006', `"${name}" is already declared in this file`);
       const other = seen.get(name);
-      if (other) fail(s.name, 'TSN006', `the type "${name}" is already declared in ${other}: class and record names are shared by all the *.xtr.ts files`);
+      if (other) fail(s.name, 'TSN006', `the class "${name}" is already declared in ${other}: class names are shared by all the *.xtr.ts files`);
       let parentName: string | undefined;
       let isStore = false;
       for (const h of s.heritageClauses ?? []) {
