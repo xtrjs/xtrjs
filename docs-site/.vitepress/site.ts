@@ -26,7 +26,7 @@ const MEASUREMENTS: Record<string, string> = {
 };
 
 /** Top-level docs/ files that are pages (the others are not part of the site). */
-const DOCS = ['quick-start.md', 'installation.md', 'ai-setup.md', 'your-first-file.md', 'stores.md', 'how-it-works.md', 'getting-started.md', 'tooling.md', 'troubleshooting.md', 'language.md', 'store.md', 'store-when-not.md', 'js-support.md', 'boundary.md', 'crash-reporting.md', 'roadmap.md'];
+const DOCS = ['quick-start.md', 'installation.md', 'ai-setup.md', 'your-first-file.md', 'stores.md', 'debugging.md', 'how-it-works.md', 'getting-started.md', 'tooling.md', 'troubleshooting.md', 'language.md', 'store.md', 'store-when-not.md', 'js-support.md', 'boundary.md', 'crash-reporting.md', 'roadmap.md'];
 
 /** The URL path (as a .md path under the site) of a markdown file of the repository, or undefined if it is not a page. */
 export function pageOf(repoPath: string): string | undefined {
