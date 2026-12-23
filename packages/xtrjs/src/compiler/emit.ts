@@ -4606,7 +4606,7 @@ export class FnEmitter {
       if (c) return c;
     }
     if (!ts.isIdentifier(l) || this.lookup(l.text) !== 'err') {
-      return fail(n, 'TSN048', '`instanceof` only tests the error of a `catch (e)` against an error class (`e instanceof RangeError`): every other value has one static type');
+      return fail(n, 'TSN048', '`instanceof` tests the error of a `catch (e)` against an error class (`e instanceof RangeError`), or an instance of a class of yours: every other value has one static type');
     }
     const own = ts.isIdentifier(r) && !this.lookup(r.text) ? this.classes.get(r.text) : undefined;
     if (own?.error) return { code: `${ident(l.text)}.is_class(${JSON.stringify(own.name)})`, ty: 'bool' };
@@ -6182,7 +6182,7 @@ export class FnEmitter {
     if (ts.isPropertyAccessExpression(f) && (isMap(this.recvType(f.expression)) || isSet(this.recvType(f.expression)))) {
       return this.withEvalAhead(n, f.expression, f.name.text, () => this.collectionMethod(n, f.expression, f.name.text, statement));
     }
-    if (ts.isPropertyAccessExpression(f) && f.name.text === 'push') {
+    if (ts.isPropertyAccessExpression(f) && f.name.text === 'push' && isArr(this.recvType(f.expression))) {
       return fail(n, 'TSN029', '`push` does not exist: arrays have a fixed length; allocate with new Float64Array(n) and write by index');
     }
     if (ts.isPropertyAccessExpression(f) && ts.isIdentifier(f.expression) && f.expression.text in ARRAY_ELEM && !this.lookup(f.expression.text)) {
@@ -8622,7 +8622,7 @@ export function paramsOf(s: ts.SignatureDeclarationBase, records: Map<string, Re
     let ty = p.type ? tyOfAnnotation(p.type, records) : fromLiteral!;
     if (p.questionToken) ty = tyOptional(ty, true, false, p);
     if (!p.initializer) return { name: p.name.text, ty, decl: p };
-    if (async && !isCopy(ty) && ty !== 'str') fail(p, 'TSN010', 'an async function cannot have a default value for an object parameter yet');
+    if (async && !isCopy(ty) && ty !== 'str') fail(p, 'TSN010', 'an async function cannot have a default value for an object parameter');
     return { name: p.name.text, ty: tyOptional(ty, true, false, p), def: p.initializer, inside: ty };
   });
 }
@@ -9035,6 +9035,11 @@ function emitProgram(program: ts.Program): { code: string; diagnostics: Diagnost
       }
       // Constants with primitive values: already emitted by constantsOf (with their diagnostics).
       if (ts.isVariableStatement(s)) continue;
+      // A default export has no name, and the name is what the function is called in global.__xtr (classes.ts checks classes).
+      if (ts.isExportAssignment(s) || (ts.isFunctionDeclaration(s) && s.modifiers?.some((m) => m.kind === K.DefaultKeyword))) {
+        diagnostics.push({ ...locate(s), code: 'TSN044', message: '`export default` is not supported in a .xtr.ts file: use a named export (it is the name in global.__xtr)' });
+        if (ts.isExportAssignment(s)) continue;
+      }
       if (!ts.isFunctionDeclaration(s) || !s.name || !s.body) {
         diagnostics.push({ ...locate(s), code: 'TSN099', message: 'only function declarations are allowed at the top level' });
         continue;

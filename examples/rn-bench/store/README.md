@@ -1,15 +1,15 @@
 # Store benchmark: `Table` against the hand-written class and Zustand
 
 The store's budgets checked with 100,000 items, on the Mac and on the phones. The cases about disk are in
-[Saving and loading](#saving-and-loading), below. The budgets were set against the hand-written class of an earlier
-prototype benchmark ("the first benchmark" below, not in the repository), so every case runs that class next to the store
+[Saving and loading](#saving-and-loading), below. The budgets are relative to a hand-written class
+(`hand.xtr.ts`), so every case runs that class next to the store
 written over `Store` and `Table`, in the same process, and checks first that both give the same result.
 
 | file | what it is |
 |---|---|
 | `items.xtr.ts` | the store over `Store` and `Table<Item>`, as an app would write it |
-| `hand.xtr.ts` | the hand-written reference: the plain class of the first benchmark (columns, an index, a view of ids), with only the members used here |
-| `model.ts` | data and ticks of the first benchmark, the JS wrapper of the hand-written class (packing, its row cache and page diff), and the cases without React; the same code runs on the Mac and in the app |
+| `hand.xtr.ts` | the hand-written reference: a plain class (columns, an index, a view of ids), with only the members used here |
+| `model.ts` | data and ticks, the JS wrapper of the hand-written class (packing, its row cache and page diff), and the cases without React; the same code runs on the Mac and in the app |
 | `screen.tsx` | the screen of `MODE=storebench`: the cases of `model.ts` three times, then React at 60 ticks/s three times, then one log line with the medians |
 | `../scripts/store-table.mjs` | that log line as a Markdown table, with the ratio to the hand-written class and the budget of the platform |
 | `timed-files.cjs` | the `files.cjs` of `xtrjs/store/persist` with its `read` timed, for the persistence benchmark |
@@ -20,7 +20,7 @@ written over `Store` and `Table`, in the same process, and checks first that bot
 ## What is measured
 
 Data: items `{ id, name, price, category }` (`makeItems(100000, 0, 42)`); a tick is 1,000 distinct items at their loaded
-price × 0.9–1.1 (`makeTicks`, the real-time scenario of the first benchmark). The table store keeps the price at load
+price × 0.9–1.1 (`makeTicks`, the real-time scenario). The table store keeps the price at load
 (`open`) and the change since then (`change`) in each row, so that the top 20 by change is a sort on one field, which
 the compiler runs as a top-n walk over the table; the hand-written class computes the change in its scan.
 
@@ -44,7 +44,7 @@ React (`screen.tsx`, n = 100,000, ticks at 60/s for 10 s per source, three runs)
 
 - a top 20 and a `VirtualizedList` of all the rows (~30 visible): the table store with `useStore(store, (m) => m.top(20))`
   and `useStore(store, (m) => m.page(0, 160))`; the hand-written class with `useSyncExternalStore` over its version and
-  rows reused when unchanged, as in the first benchmark; Zustand with the same immutable store as the first benchmark;
+  rows reused when unchanged; Zustand with an immutable store;
 - the top 20 and 50 mounted components, each subscribed to its own row (`useStore(store, (m) => m.item(id))`, Zustand's
   own hook with `(s) => s.items[id]`, the hand-written class's version and one row per call).
 

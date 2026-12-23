@@ -107,7 +107,7 @@ export function validate(
 }
 
 /**
- * Validates a .xtr.ts with the same rules as `cli.ts compile --jsi` (plus TSN044, which is Babel/Metro only).
+ * Validates a .xtr.ts with the same rules as `cli.ts compile --jsi`.
  * `stores`: the stores the file declares (and so exports), with what each public member reads and writes (effects.ts)
  * and what `persist` saves (shape.ts); a store imported from another file is wired in its own file. `storeFns`: the exported functions of the file that take
  * a store (also one imported, or renamed), with the positions of those parameters and, for each, 1 if the function
@@ -148,7 +148,7 @@ export function analyze(filename: string, src: string): {
     stores.push({ name: c.name, meta, persist: storeShape(c, emittedChecker()) });
   }
   return {
-    diagnostics: [...diagnostics, ...exportDefault(v.program, filename)],
+    diagnostics,
     exports,
     importedClasses: !!sf && importsClasses(v.program, sf),
     // The check for each JSON.parse in the JavaScript version of the file (json.ts).
@@ -232,15 +232,4 @@ function fromThisFile(program: ts.Program, filename: string, diags: Diagnostic[]
     extra.push({ file: filename, line: line + 1, col: character + 1, code: 'TSN100', message: `${r === i.target!.fileName ? `"${i.spec}"` : `"${i.spec}" imports ${r}, which`} has ${n} ${n === 1 ? 'error' : 'errors'} of its own: fix ${n === 1 ? 'it' : 'them'} first` });
   }
   return [...ownList, ...extra];
-}
-
-function exportDefault(program: ts.Program, filename: string): Diagnostic[] {
-  const sf = program.getSourceFile(filename);
-  if (!sf) return [];
-  return sf.statements
-    .filter((s) => ts.isFunctionDeclaration(s) && s.modifiers?.some((m) => m.kind === ts.SyntaxKind.DefaultKeyword))
-    .map((s) => {
-      const { line, character } = sf.getLineAndCharacterOfPosition(s.getStart(sf));
-      return { file: filename, line: line + 1, col: character + 1, code: 'TSN044', message: '`export default` is not supported in a .xtr.ts file: use a named export (it is the name in global.__xtr)' };
-    });
 }

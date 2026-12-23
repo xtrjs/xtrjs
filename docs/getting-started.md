@@ -430,3 +430,8 @@ Android: React Native **0.89.0** on the Pixel 10 emulator (Android 17, arm64, 16
 Expo: SDK **59.0.0** (React Native 0.89.0, Hermes), `blank-typescript` template, on the same iOS simulator and Android emulator: `npx xtr init` + `npx expo prebuild` with no other change; Debug (`expo run:ios`, `expo run:android`) runs JavaScript; Release (`expo run:ios --configuration Release`, `./gradlew assembleRelease`) runs native code; both kill switches fall back to JavaScript; Expo Go 59 runs the app as JavaScript without errors; `npx expo prebuild --clean` followed by a Release build still runs native code. Not tested: EAS Build.
 
 Expo SDK **58** (React Native 0.88.1, Hermes, New Architecture) in a real app: a pnpm monorepo whose `*.xtr.ts` files live in a workspace package the app depends on, with `app.config.ts`, Expo Router, Jest (`jest-expo`) and Vitest. `npx xtr init` + `npx expo prebuild`; three files with four exported functions (a street-routing search, a trip search and a geometry kernel) built in Release on the iOS simulator and on the Android emulator (NDK 30 through `android.ndkVersion`), with results identical to the JavaScript version on the app's real data.
+
+## Next
+
+- [Stores](store.md): shared state that screens subscribe to, written in `*.xtr.ts` files.
+- [The language](language.md): what a `*.xtr.ts` file can contain.

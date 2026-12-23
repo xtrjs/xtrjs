@@ -42,7 +42,7 @@ This section covers what a file can contain and how its functions are exported.
 - No top-level `let` and no top-level objects (module state, [TSN064](errors/TSN064.md)).
 - `export function name(…)` makes the function available to the app (and, natively, as `global.__xtr.name`). Non-exported functions are internal helpers of their file.
 - Every parameter and every return type is annotated. Every variable is initialized when declared.
-- Exports are named: `export default` is not allowed ([TSN044](errors/TSN044.md)). Babel/Metro rejects it; `xtr compile` currently accepts it (a compiler gap).
+- Exports are named: `export default` is not allowed ([TSN044](errors/TSN044.md)).
 - Exported function names are ASCII identifiers ([TSN040](errors/TSN040.md)) and are unique across all the `*.xtr.ts` files of an app ([TSN042](errors/TSN042.md)). Everything else (helpers, records) belongs to its file: two files can each have a `rad` helper or a `Point` record.
 
 ### Imports between files
@@ -874,7 +874,7 @@ function close(rows: Row[]): void {
 - **Not stored.** `r` cannot be stored in another object (`out.push(r)`, `{ row: r }`, `[r]`) or returned when it comes from a parameter or a field ([TSN017](errors/TSN017.md)): JavaScript would hold the same object in two places.
   - A part of a local object is returned as a copy, as before (nothing else refers to it).
   - A `let` that names a part cannot be reassigned (TSN017): use `const`.
-- **Cost if this design is wrong:** some correct JavaScript is rejected (a change to the array between two uses of `r`, which JavaScript allows because `r` keeps the object alive even after it leaves the array); the fix is to index again after the change. No program gives a different result.
+- **Trade-off:** some correct JavaScript is rejected (a change to the array between two uses of `r`, which JavaScript allows because `r` keeps the object alive even after it leaves the array); the fix is to index again after the change. No program gives a different result.
 
 ### Changing a parameter
 
@@ -1013,7 +1013,7 @@ export function frequencies(xs: f64[]): Map<f64, i32> {
   - When the values are arrays, each value is borrowed during the iteration and the map cannot change at all ([TSN051](errors/TSN051.md)).
 - **One owner.** The rules of [arrays](#one-object-one-owner) hold: a `Map` or `Set` parameter can be changed and the caller sees the change, in the same order (see [Changing a parameter](#changing-a-parameter)), except `set` of a record or array value on a parameter ([TSN046](errors/TSN046.md)); `m.get(k)!` of an array or record value is a part of the map that can be read and changed in place, and named by a local (`const v = m.get(k)!`, see [A local that names a part](#a-local-that-names-a-part)), but not stored elsewhere ([TSN017](errors/TSN017.md)): `m.get(k)!.push(x)`, `m.get(k)!.x = 1` and `m.get(k)?.push(x)` change the value that is in the map, as in JavaScript (natively `get_mut`).
   - With `?.` a missing key skips the call and its arguments, as in JavaScript; with `!` a missing key throws Hermes's `TypeError` (`Cannot read property 'push' of undefined`).
-- **At the boundary** a `Map` or `Set` argument is read with its own `forEach` and a native callback (58–112 ns per entry measured, nothing for the garbage collector; through a whole exported call 157 ns per `Map` entry and 109 ns per `Set` element in, 171 ns per entry out), and a result is a new `Map` filled in order with `Map.prototype.set`, or a new `Set` made with `new Set(array)` (which keeps `-0` as Hermes does; it costs the same as `add` one by one, measured with 10 to 100,000 elements).
+- **At the boundary** a `Map` or `Set` argument is read with its own `forEach` and a native callback (nothing for the garbage collector; the time per entry is in [Crossing the boundary](boundary.md)), and a result is a new `Map` filled in order with `Map.prototype.set`, or a new `Set` made with `new Set(array)` (which keeps `-0` as Hermes does; it costs the same as `add` one by one, measured with 10 to 100,000 elements).
   - The argument must be a real `Map`/`Set` (`instanceof`); a key or value of the wrong type throws an `Error` with its path (`"m[2].key" must be a number (f64)`).
 
 ## Records
@@ -1279,7 +1279,7 @@ export function total(ws: Float64Array): f64 {
     - A local can name the field or a part of it (`const row = this.table[i]`, `const xs = this.xs`): the field stays borrowed while the local is in use, and nothing that runs meanwhile may change it (see [A local that names a part](#a-local-that-names-a-part)).
     - Passing it to a function of the file (`sum(this.xs)`) lends it, as for any argument.
   - Instances kept in collection fields can form cycles (graphs); they are freed by the [cycle collection](#cycles), like the others.
-  - Cost if this design is wrong: the check is conservative (it does not tell instances apart, and a call counts as everything its callee may do), so some correct programs are rejected with TSN065 and have to be rewritten with an index loop or a local; every access pays one borrow flag check (a few ns).
+  - Trade-off: the check is conservative (it does not tell instances apart, and a call counts as everything its callee may do), so some correct programs are rejected with TSN065 and have to be rewritten with an index loop or a local; every access pays one borrow flag check (a few ns).
 - **Values.** Instances are values like any other inside the file: locals, parameters, return values of internal functions, elements of `Array<C>` (also `(C | undefined)[]`), values of a `Map<K, C>` (`m.get(k)!.method()` changes the instance in the map; not keys of a `Map` or elements of a `Set`, [TSN011](errors/TSN011.md)), optionals (`C | undefined`, `C | null`, with `?.`, `??`, narrowing), callbacks.
   - There is no ownership rule for instances: `const b = a` and `xs.push(a)` share the object, and a change through one name is seen through every other one ([TSN017](errors/TSN017.md) does not apply).
   - `===`/`!==` compare identity, `indexOf`/`includes` find the same object, and `with`, `toSpliced`, `flat`, `slice` and `new Map(m)` put the same instances in the new array or map.
@@ -1478,7 +1478,7 @@ export function demo(xs: f64[], n: i32): f64 {
 
 So every analysis (changed parameters, functions that throw, collection-field borrows, class hierarchies and dispatch) sees each copy as an ordinary declaration.
 
-Cost if this design is wrong: an error inside a generic is reported once per copy that has it; and inference of `i32`/`f64` follows the annotations around the call, not XTR's full expression typing, so some calls that a person could resolve need explicit type arguments.
+Trade-off: an error inside a generic is reported once per copy that has it; and inference of `i32`/`f64` follows the annotations around the call, not XTR's full expression typing, so some calls that a person could resolve need explicit type arguments.
 
 ## undefined and null
 
