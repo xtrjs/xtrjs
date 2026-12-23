@@ -51,7 +51,7 @@ For the iOS parts you also need Xcode (and CocoaPods only if the app you try use
 the Android SDK, NDK 28 or newer, JDK 17 or newer and [cargo-ndk](https://github.com/bbqsrc/cargo-ndk).
 
 You don't need all of that to start. A test that needs a tool you don't have (the NDK, cargo-ndk, Hermes from the React
-Native cache) is skipped and says why. CI runs the whole suite on macOS with the iOS and Android toolchains.
+Native cache) is skipped and says why. CI has all of them, so every test runs there.
 
 `npm run bench` compares Node (V8) with native Rust on 1M values.
 
@@ -77,6 +77,33 @@ Fork the repository, create a branch and open the pull request against `main`. B
   [measurement notes](docs/measurements));
 - you added a line to the `Unreleased` section of [CHANGELOG.md](CHANGELOG.md);
 - documentation and code comments are in English.
+
+### What CI checks
+
+Every pull request must pass these checks before it is merged:
+
+| Job | What it runs |
+|---|---|
+| Linux tests | Everything that doesn't need a Mac: the compiler, its error messages, the generated Rust against JavaScript, Babel and Metro |
+| macOS tests | The tests that compare with the real Hermes engine, and the ones that need Xcode or the Android build |
+| Documentation site | The site builds and its links work |
+| Package tarball | The package installs and `xtr` runs from it |
+
+**You don't choose where a new test runs.** A test that imports `tests/hermes.ts` goes to macOS, and any other goes to
+Linux. If yours needs Apple's tools (`xcrun`, `lipo`, CocoaPods) without Hermes, add its name to `APPLE` in
+[scripts/test-files.mjs](scripts/test-files.mjs).
+
+**A skipped test fails CI.** On your machine it is fine to skip a test because a tool is missing. In CI it usually means that
+the test is on the wrong system, and the message names it.
+
+**The macOS job can wait a while.** GitHub is sometimes short of Macs and cancels a job that waits about 15 minutes. CI
+starts it again by itself, up to 8 attempts, so you don't need to do anything.
+
+To run the same tests as one of the jobs:
+
+```sh
+npm test -- $(node scripts/test-files.mjs linux)    # or macos
+```
 
 ## Where things are
 
