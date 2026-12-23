@@ -13,6 +13,7 @@ const learn: DefaultTheme.SidebarItem[] = [
   { text: 'Set up with an AI agent', link: '/ai-setup' },
   { text: 'Your first .xtr.ts file', link: '/your-first-file' },
   { text: 'Stores', link: '/stores' },
+  { text: 'Debugging', link: '/debugging' },
 ];
 
 const examples: DefaultTheme.SidebarItem[] = [

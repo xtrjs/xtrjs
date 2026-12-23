@@ -24,7 +24,7 @@ The test suite compares the JavaScript version and the native version of the sam
 | **Release, fallback** | the JavaScript version (the file changed after the build, the kill switch, Expo Go) | — |
 | **Jest, Vitest** | the file as JavaScript | no |
 
-The choice is made per file (and the files it imports) by comparing a SHA-256 fingerprint compiled into the native library with the bundle's. `XTR_BUILD=always` runs native code in Debug too: see [Native code in Debug](#native-code-in-debug).
+The choice is made per file (and the files it imports) by comparing a SHA-256 fingerprint compiled into the native library with the bundle's. `XTR_BUILD=always` runs native code in Debug too: see [Native code in Debug](#native-code-in-debug). To find out what runs and how to debug it, see [Debugging](debugging.md).
 
 ## The pieces
 
