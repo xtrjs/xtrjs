@@ -7,8 +7,8 @@ import { fileURLToPath } from 'node:url';
 
 const TESTS = fileURLToPath(new URL('../tests', import.meta.url));
 
-/** Tests that use Xcode's tools, CocoaPods or the macOS build of the NDK. */
-const APPLE = ['android-build', 'android-lib', 'async', 'podspec', 'registry', 'spm', 'symbolicate', 'writeback-boundary', 'xcode-phase'];
+/** Tests that use Xcode's tools, CocoaPods, the macOS build of the NDK or Apple's libm (the one of iOS). */
+const APPLE = ['android-build', 'android-lib', 'async', 'podspec', 'registry', 'spm', 'symbolicate', 'transcendental', 'writeback-boundary', 'xcode-phase'];
 /** Tests with a part for each system. */
 const BOTH = ['strings-ffi'];
 
