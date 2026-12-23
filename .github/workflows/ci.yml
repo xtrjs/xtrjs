@@ -1,9 +1,12 @@
 name: CI
 
+# Not on every push to main: a pull request must be up to date with main to merge, so its run already tested the
+# same files, and macOS runners are scarce. The weekly run keeps main's caches and the README badge current and
+# notices what changes outside the repository (stable Rust, the runner image).
 on:
-  push:
-    branches: [main]
   pull_request:
+  schedule:
+    - cron: '17 5 * * 1'
   workflow_dispatch:
 
 permissions:

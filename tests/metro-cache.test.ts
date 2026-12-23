@@ -248,14 +248,19 @@ test('the wrapped stores cost a small part of reading the entry, with or without
   const body = 'var a = 1;\n'.repeat(20_000);
   const rec = imports.record(dir, [{ file: join(dir, 't.xtr.ts'), text: 't' }]);
   const entry = (code: string) => ({ dependencies: [], output: [{ data: { code }, type: 'js/module' }] });
-  const per = (f: () => void, n = 2_000) => {
-    const t = process.hrtime.bigint();
-    for (let i = 0; i < n; i++) f();
-    return Number(process.hrtime.bigint() - t) / n;
+  // The best of ten rounds: a pause of a busy machine makes a round slower, never faster.
+  const per = (f: () => void, n = 200) => {
+    let best = Infinity;
+    for (let round = 0; round < 10; round++) {
+      const t = process.hrtime.bigint();
+      for (let i = 0; i < n; i++) f();
+      best = Math.min(best, Number(process.hrtime.bigint() - t) / n);
+    }
+    return best;
   };
   // Metro's FileStore parses the entry from JSON: the check must be a small part of that.
   const json = JSON.stringify(entry(body));
-  const parse = per(() => JSON.parse(json), 200);
+  const parse = per(() => JSON.parse(json), 20);
   for (const [what, code] of [['no record', body], ['a record at the end', body + rec], ['a record before 40 exports', body + rec + 'exports.h = h;\n'.repeat(40)]] as const) {
     const e = entry(code);
     const ns = per(() => imports.staleEntry(dir, e));
