@@ -1,7 +1,7 @@
 name: Retry without a runner
 
 # GitHub gives up on a job that gets no macOS runner in about 15 minutes, and the CI run fails without having tested
-# anything. This runs those jobs again. A run where any test shard really failed is left alone.
+# anything. This runs those jobs again. A run where any job really failed is left alone.
 on:
   workflow_run:
     workflows: [CI]
@@ -27,7 +27,7 @@ jobs:
           ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
         run: |
           set -euo pipefail
-          # Every job that did not pass, except the one that only sums up the shards.
+          # Every job that did not pass, except the one that only sums up the test jobs.
           jobs=$(gh api "repos/$REPO/actions/runs/$RUN/attempts/$ATTEMPT/jobs?per_page=100" --jq \
             '.jobs[] | select(.conclusion != "success" and .conclusion != "skipped") | select(.name | startswith("Tests (") | not) | .id')
           if [ -z "$jobs" ]; then echo "no failed job"; exit 0; fi

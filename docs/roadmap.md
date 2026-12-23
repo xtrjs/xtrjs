@@ -54,7 +54,7 @@ welcome: open an issue before starting on a larger item.
 ## Project
 
 - [ ] CI building the example app in Release on iOS and Android and running it on a simulator and an emulator. CI
-  already runs the whole test suite on macOS, including the native libraries built with cargo and cargo-ndk.
+  already runs the whole test suite on Linux and macOS, including the native libraries built with cargo and cargo-ndk.
 - [ ] The documentation on its own domain (today [xtrjs.github.io/xtrjs](https://xtrjs.github.io/xtrjs/)).
 - [ ] Publishing to the npm registry. Releases already publish a tarball on GitHub ([releasing.md](releasing.md)); the
   npm step is ready in the workflow and off.
